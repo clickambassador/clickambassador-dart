@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Format, analyze, generated code is up to date with the vendored spec
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The formatter's output is part of the generated code, so this job pins the SDK it was generated with.
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: "3.13"
+      - run: dart pub get
+      - run: python3 scripts/generate.py
+      - run: git diff --exit-code && test -z "$(git status --porcelain)"
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: dart analyze --fatal-infos
+      - run: dart pub publish --dry-run
+
+  test:
+    name: Tests, Dart ${{ matrix.sdk }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: ["3.0", "stable"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: ${{ matrix.sdk }}
+      - run: dart pub get
+      - run: dart test
