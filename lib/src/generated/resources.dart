@@ -7,6 +7,7 @@ import 'models.dart';
 /// The resources of the API, as getters on the client.
 extension ClickAmbassadorResources on ClickAmbassador {
   MeResource get me => MeResource(this);
+  OrganizationsResource get organizations => OrganizationsResource(this);
   TokensResource get tokens => TokensResource(this);
   OperationsResource get operations => OperationsResource(this);
   CampaignsResource get campaigns => CampaignsResource(this);
@@ -70,6 +71,49 @@ class MeResource {
     );
     return response
         .decode((json) => Me.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `organizations.*`
+class OrganizationsResource {
+  const OrganizationsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// The organizations an account token can act in
+  ///
+  /// Account tokens only. Every organization the token's user belongs to, with their role there.
+  /// Send an organization's `id` as the header `X-Organization-Id` to call business operations
+  /// inside it.
+  ///
+  /// Operation `organizations.list`; audience any; no scope needed.
+  Future<List<AccountOrganization>> list({RequestOptions? options}) async {
+    final response = await _client.execute(
+      'organizations.list',
+      options: options,
+    );
+    return response.decode((json) => (json['data'] as List<dynamic>)
+        .map((e0) => AccountOrganization.fromJson(e0 as Map<String, dynamic>))
+        .toList());
+  }
+
+  /// Create an organization with its first brand
+  ///
+  /// Account tokens only. Creates a company with the token's user as owner and its first brand, as
+  /// the dashboard's onboarding does. Then send the new `id` as `X-Organization-Id` to set it up:
+  /// organization.update, organization.page.update, brands, campaigns. Free. Send an
+  /// Idempotency-Key so a retry does not create a second one.
+  ///
+  /// Operation `organizations.create`; audience any; scope `organizations:write`.
+  Future<AccountOrganization> create(OrganizationsCreateParams params,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'organizations.create',
+      body: params.toJson(),
+      options: options,
+    );
+    return response.decode((json) =>
+        AccountOrganization.fromJson(json['data'] as Map<String, dynamic>));
   }
 }
 
@@ -832,7 +876,8 @@ class ParticipationsTermsResource {
   /// `model`, a full commission model. Send `terms: null` to return the creator to the campaign's
   /// terms. Applies to what is earned from now on, charged to the campaign budget at the new rate.
   ///
-  /// Operation `participations.terms.set`; audience business; scope `participations:write`.
+  /// Operation `participations.terms.set`; audience business; scope `participations:write`,
+  /// `money:write`; moves money (also needs `money:write`).
   Future<Participation> set(String id, ParticipationsTermsSetParams params,
       {RequestOptions? options}) async {
     final response = await _client.execute(
@@ -1038,9 +1083,11 @@ class PublicationsResource {
   ///
   /// Decides on a submitted clip. `approve` verifies it, so its views earn from the campaign
   /// budget; `reject` ends it; `request_changes` sends it back to the creator; `flag` raises it for
-  /// a fraud check. Every decision except `approve` needs a note the creator can read.
+  /// a fraud check. Every decision except `approve` needs a note the creator can read. What an
+  /// approval credits at once counts against the token's daily cap; passing it undoes the call.
   ///
-  /// Operation `publications.review`; audience business; scope `publications:write`.
+  /// Operation `publications.review`; audience business; scope `publications:write`, `money:write`;
+  /// moves money (also needs `money:write`).
   Future<Publication> review(String id, PublicationsReviewParams params,
       {RequestOptions? options}) async {
     final response = await _client.execute(
@@ -1083,8 +1130,10 @@ class PublicationsMetricsResource {
   /// For a clip whose platform cannot be synced: stores the view count a reviewer read off the post
   /// as a manual snapshot and settles the clip, so views above what was already paid earn from the
   /// campaign budget at the campaign's rate. Returns what was credited now and the clip's total.
+  /// What is credited counts against the token's daily cap; passing it undoes the call.
   ///
-  /// Operation `publications.metrics.record`; audience business; scope `publications:write`.
+  /// Operation `publications.metrics.record`; audience business; scope `publications:write`,
+  /// `money:write`; moves money (also needs `money:write`).
   Future<PublicationsMetricsRecordData> record(
       String id, PublicationsMetricsRecordParams params,
       {RequestOptions? options}) async {
@@ -1157,9 +1206,11 @@ class ConversionsResource {
   /// an organization token or key, or the campaign's conversion secret (cas_...), which is how a
   /// program on another platform reports. The answer is { data: { attributed } }; false means no
   /// creator referred the customer. An attributed event creates the creator's commission, charged
-  /// to the campaign; repeating an eventId changes nothing.
+  /// to the campaign; repeating an eventId changes nothing. With a token or key the commission
+  /// counts against its daily cap, and passing it undoes the call.
   ///
-  /// Operation `conversions.report`; audience business; scope `conversions:write`.
+  /// Operation `conversions.report`; audience business; scope `conversions:write`, `money:write`;
+  /// moves money (also needs `money:write`).
   Future<ConversionsReportData> report(ConversionsReportParams params,
       {RequestOptions? options}) async {
     final response = await _client.execute(
@@ -1925,8 +1976,9 @@ class RulesResource {
   /// Adds a rule that runs from now on. `auto_approve` accepts applicants as they apply, with the
   /// creating member's permissions. `view_milestone` pays `bonusCents` from the campaign budget
   /// each time a verified publication reaches `views`, once per publication: that is a standing
-  /// commitment of money. The other triggers only notify. View-based triggers are for clipping
-  /// campaigns.
+  /// commitment of money, so creating or changing such a rule needs the scope `money:write` and
+  /// `bonusCents` within the token's daily cap. The other triggers only notify. View-based triggers
+  /// are for clipping campaigns.
   ///
   /// Operation `rules.create`; audience business; scope `campaigns:write`.
   Future<AutomationRule> create(RulesCreateParams params,
@@ -4857,7 +4909,8 @@ class PayoutProfileResource {
   /// payout_account.onboarding.start. Currency, minimum and schedule keep their value when left
   /// out. A method the platform cannot pay right now is refused.
   ///
-  /// Operation `payout_profile.update`; audience creator; scope `payouts:write`.
+  /// Operation `payout_profile.update`; audience creator; scope `payouts:write`, `money:write`;
+  /// moves money (also needs `money:write`).
   Future<CreatorPayoutProfile> update(PayoutProfileUpdateParams params,
       {RequestOptions? options}) async {
     final response = await _client.execute(
