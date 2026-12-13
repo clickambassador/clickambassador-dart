@@ -1246,6 +1246,8 @@ class Invitation {
       required this.token,
       this.creatorId,
       this.email,
+      this.platform,
+      this.handle,
       this.message,
       required this.followUpDays,
       required this.followUpsSent,
@@ -1261,6 +1263,8 @@ class Invitation {
         creatorId:
             json['creatorId'] == null ? null : json['creatorId'] as String,
         email: json['email'] == null ? null : json['email'] as String,
+        platform: json['platform'] == null ? null : json['platform'] as String,
+        handle: json['handle'] == null ? null : json['handle'] as String,
         message: json['message'] == null ? null : json['message'] as String,
         followUpDays: (json['followUpDays'] as List<dynamic>)
             .map((e0) => (e0 as num).toInt())
@@ -1285,6 +1289,11 @@ class Invitation {
 
   final String? email;
 
+  /// One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.
+  final String? platform;
+
+  final String? handle;
+
   final String? message;
 
   final List<int> followUpDays;
@@ -1306,6 +1315,8 @@ class Invitation {
         'token': token,
         if (creatorId != null) 'creatorId': creatorId,
         if (email != null) 'email': email,
+        if (platform != null) 'platform': platform,
+        if (handle != null) 'handle': handle,
         if (message != null) 'message': message,
         'followUpDays': followUpDays,
         'followUpsSent': followUpsSent,
@@ -1572,7 +1583,10 @@ class ContentDraftChecksItem {
 
 class ContentDraftPostMatch {
   const ContentDraftPostMatch(
-      {required this.checkedAt, required this.ok, required this.problems});
+      {required this.checkedAt,
+      required this.ok,
+      required this.problems,
+      this.frames});
 
   factory ContentDraftPostMatch.fromJson(Map<String, dynamic> json) =>
       ContentDraftPostMatch(
@@ -1581,6 +1595,7 @@ class ContentDraftPostMatch {
         problems: (json['problems'] as List<dynamic>)
             .map((e0) => e0 as String)
             .toList(),
+        frames: json['frames'] == null ? null : json['frames'] as String,
       );
 
   final DateTime checkedAt;
@@ -1589,10 +1604,17 @@ class ContentDraftPostMatch {
 
   final List<String> problems;
 
+  /// The video itself, where the platform publishes pictures of it (YouTube): `match` when those
+  /// pictures are moments of the approved draft, `differ` when they are not (a problem), `unread`
+  /// when the draft is a link to a page and not a video file; absent where the platform gives no
+  /// pictures One of: `match`, `differ`, `unread`.
+  final String? frames;
+
   Map<String, dynamic> toJson() => {
         'checkedAt': checkedAt.toUtc().toIso8601String(),
         'ok': ok,
         'problems': problems,
+        if (frames != null) 'frames': frames,
       };
 }
 
@@ -1616,10 +1638,17 @@ class PublicationWithCreator {
       this.verifiedAt,
       this.lastSyncedAt,
       this.syncError,
+      this.angle,
+      this.adCode,
+      this.adCodeAt,
+      this.duplicateOfId,
       required this.creatorName,
       required this.creatorUsername,
       this.accountHandle,
-      this.campaignName});
+      this.campaignName,
+      this.currency,
+      this.downloadUrl,
+      this.rights});
 
   factory PublicationWithCreator.fromJson(Map<String, dynamic> json) =>
       PublicationWithCreator(
@@ -1651,6 +1680,14 @@ class PublicationWithCreator {
             : DateTime.parse(json['lastSyncedAt'] as String),
         syncError:
             json['syncError'] == null ? null : json['syncError'] as String,
+        angle: json['angle'] == null ? null : json['angle'] as String,
+        adCode: json['adCode'] == null ? null : json['adCode'] as String,
+        adCodeAt: json['adCodeAt'] == null
+            ? null
+            : DateTime.parse(json['adCodeAt'] as String),
+        duplicateOfId: json['duplicateOfId'] == null
+            ? null
+            : json['duplicateOfId'] as String,
         creatorName: json['creatorName'] as String,
         creatorUsername: json['creatorUsername'] as String,
         accountHandle: json['accountHandle'] == null
@@ -1659,6 +1696,13 @@ class PublicationWithCreator {
         campaignName: json['campaignName'] == null
             ? null
             : json['campaignName'] as String,
+        currency: json['currency'] == null ? null : json['currency'] as String,
+        downloadUrl:
+            json['downloadUrl'] == null ? null : json['downloadUrl'] as String,
+        rights: json['rights'] == null
+            ? null
+            : PublicationWithCreatorRights.fromJson(
+                json['rights'] as Map<String, dynamic>),
       );
 
   final String id;
@@ -1699,6 +1743,21 @@ class PublicationWithCreator {
   final DateTime? lastSyncedAt;
 
   final String? syncError;
+
+  /// Which of the brief's angles the clip takes, when the creator said
+  final String? angle;
+
+  /// The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta
+  /// partnership ad code), in a campaign whose `config.rights.paidAds` is on
+  final String? adCode;
+
+  final DateTime? adCodeAt;
+
+  /// The earlier publication this is the same video as (by the same creator on another account, or
+  /// by another creator in the campaign). The first post of a video counts; a later one waits in
+  /// `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected
+  /// where the platform publishes pictures of the video (YouTube)
+  final String? duplicateOfId;
 
   final String creatorName;
 
@@ -1709,6 +1768,17 @@ class PublicationWithCreator {
   /// In the library listing
   final String? campaignName;
 
+  /// In the library listing: the currency of `settledCents`
+  final String? currency;
+
+  /// In the library listing: the file of the approved draft the clip was made from, the clean copy
+  /// to download; null when the campaign did not review drafts
+  final String? downloadUrl;
+
+  /// In the library listing: what the organization may do with the clip under the campaign's
+  /// `config.rights`; null when the campaign asks for nothing
+  final PublicationWithCreatorRights? rights;
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'participationId': participationId,
@@ -1730,125 +1800,57 @@ class PublicationWithCreator {
         if (lastSyncedAt != null)
           'lastSyncedAt': lastSyncedAt!.toUtc().toIso8601String(),
         if (syncError != null) 'syncError': syncError,
+        if (angle != null) 'angle': angle,
+        if (adCode != null) 'adCode': adCode,
+        if (adCodeAt != null) 'adCodeAt': adCodeAt!.toUtc().toIso8601String(),
+        if (duplicateOfId != null) 'duplicateOfId': duplicateOfId,
         'creatorName': creatorName,
         'creatorUsername': creatorUsername,
         if (accountHandle != null) 'accountHandle': accountHandle,
         if (campaignName != null) 'campaignName': campaignName,
+        if (currency != null) 'currency': currency,
+        if (downloadUrl != null) 'downloadUrl': downloadUrl,
+        if (rights != null) 'rights': rights!.toJson(),
       };
 }
 
-class Publication {
-  const Publication(
-      {required this.id,
-      required this.participationId,
-      required this.campaignId,
-      required this.creatorId,
-      this.socialAccountId,
-      required this.platform,
-      required this.url,
-      required this.normalizedUrl,
-      this.description,
-      this.evidenceUrl,
-      required this.status,
-      this.reviewNote,
-      required this.views,
-      required this.settledCents,
-      required this.submittedAt,
-      this.verifiedAt,
-      this.lastSyncedAt,
-      this.syncError});
+class PublicationWithCreatorRights {
+  const PublicationWithCreatorRights(
+      {required this.organicRepost,
+      required this.paidAds,
+      this.until,
+      required this.expired,
+      required this.adCode});
 
-  factory Publication.fromJson(Map<String, dynamic> json) => Publication(
-        id: json['id'] as String,
-        participationId: json['participationId'] as String,
-        campaignId: json['campaignId'] as String,
-        creatorId: json['creatorId'] as String,
-        socialAccountId: json['socialAccountId'] == null
+  factory PublicationWithCreatorRights.fromJson(Map<String, dynamic> json) =>
+      PublicationWithCreatorRights(
+        organicRepost: json['organicRepost'] as bool,
+        paidAds: json['paidAds'] as bool,
+        until: json['until'] == null
             ? null
-            : json['socialAccountId'] as String,
-        platform: json['platform'] as String,
-        url: json['url'] as String,
-        normalizedUrl: json['normalizedUrl'] as String,
-        description:
-            json['description'] == null ? null : json['description'] as String,
-        evidenceUrl:
-            json['evidenceUrl'] == null ? null : json['evidenceUrl'] as String,
-        status: json['status'] as String,
-        reviewNote:
-            json['reviewNote'] == null ? null : json['reviewNote'] as String,
-        views: (json['views'] as num).toInt(),
-        settledCents: (json['settledCents'] as num).toInt(),
-        submittedAt: DateTime.parse(json['submittedAt'] as String),
-        verifiedAt: json['verifiedAt'] == null
-            ? null
-            : DateTime.parse(json['verifiedAt'] as String),
-        lastSyncedAt: json['lastSyncedAt'] == null
-            ? null
-            : DateTime.parse(json['lastSyncedAt'] as String),
-        syncError:
-            json['syncError'] == null ? null : json['syncError'] as String,
+            : DateTime.parse(json['until'] as String),
+        expired: json['expired'] as bool,
+        adCode: json['adCode'] as bool,
       );
 
-  final String id;
+  final bool organicRepost;
 
-  final String participationId;
+  final bool paidAds;
 
-  final String campaignId;
+  /// When the rights end; null: for as long as the clip is online
+  final DateTime? until;
 
-  final String creatorId;
+  final bool expired;
 
-  final String? socialAccountId;
-
-  /// One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.
-  final String platform;
-
-  final String url;
-
-  final String normalizedUrl;
-
-  final String? description;
-
-  final String? evidenceUrl;
-
-  /// One of: `submitted`, `pending_verification`, `verified`, `rejected`, `restricted`, `removed`,
-  /// `unavailable`.
-  final String status;
-
-  final String? reviewNote;
-
-  final int views;
-
-  final int settledCents;
-
-  final DateTime submittedAt;
-
-  final DateTime? verifiedAt;
-
-  final DateTime? lastSyncedAt;
-
-  final String? syncError;
+  /// Whether the creator has given the ad code (the code itself is `adCode`)
+  final bool adCode;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'participationId': participationId,
-        'campaignId': campaignId,
-        'creatorId': creatorId,
-        if (socialAccountId != null) 'socialAccountId': socialAccountId,
-        'platform': platform,
-        'url': url,
-        'normalizedUrl': normalizedUrl,
-        if (description != null) 'description': description,
-        if (evidenceUrl != null) 'evidenceUrl': evidenceUrl,
-        'status': status,
-        if (reviewNote != null) 'reviewNote': reviewNote,
-        'views': views,
-        'settledCents': settledCents,
-        'submittedAt': submittedAt.toUtc().toIso8601String(),
-        if (verifiedAt != null)
-          'verifiedAt': verifiedAt!.toUtc().toIso8601String(),
-        if (lastSyncedAt != null)
-          'lastSyncedAt': lastSyncedAt!.toUtc().toIso8601String(),
-        if (syncError != null) 'syncError': syncError,
+        'organicRepost': organicRepost,
+        'paidAds': paidAds,
+        if (until != null) 'until': until!.toUtc().toIso8601String(),
+        'expired': expired,
+        'adCode': adCode,
       };
 }
 
@@ -1872,6 +1874,10 @@ class PublicationDetail {
       this.verifiedAt,
       this.lastSyncedAt,
       this.syncError,
+      this.angle,
+      this.adCode,
+      this.adCodeAt,
+      this.duplicateOfId,
       required this.campaignName,
       required this.currency,
       required this.history,
@@ -1907,6 +1913,14 @@ class PublicationDetail {
             : DateTime.parse(json['lastSyncedAt'] as String),
         syncError:
             json['syncError'] == null ? null : json['syncError'] as String,
+        angle: json['angle'] == null ? null : json['angle'] as String,
+        adCode: json['adCode'] == null ? null : json['adCode'] as String,
+        adCodeAt: json['adCodeAt'] == null
+            ? null
+            : DateTime.parse(json['adCodeAt'] as String),
+        duplicateOfId: json['duplicateOfId'] == null
+            ? null
+            : json['duplicateOfId'] as String,
         campaignName: json['campaignName'] as String,
         currency: json['currency'] as String,
         history: (json['history'] as List<dynamic>)
@@ -1958,6 +1972,21 @@ class PublicationDetail {
 
   final String? syncError;
 
+  /// Which of the brief's angles the clip takes, when the creator said
+  final String? angle;
+
+  /// The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta
+  /// partnership ad code), in a campaign whose `config.rights.paidAds` is on
+  final String? adCode;
+
+  final DateTime? adCodeAt;
+
+  /// The earlier publication this is the same video as (by the same creator on another account, or
+  /// by another creator in the campaign). The first post of a video counts; a later one waits in
+  /// `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected
+  /// where the platform publishes pictures of the video (YouTube)
+  final String? duplicateOfId;
+
   final String campaignName;
 
   final String currency;
@@ -1987,6 +2016,10 @@ class PublicationDetail {
         if (lastSyncedAt != null)
           'lastSyncedAt': lastSyncedAt!.toUtc().toIso8601String(),
         if (syncError != null) 'syncError': syncError,
+        if (angle != null) 'angle': angle,
+        if (adCode != null) 'adCode': adCode,
+        if (adCodeAt != null) 'adCodeAt': adCodeAt!.toUtc().toIso8601String(),
+        if (duplicateOfId != null) 'duplicateOfId': duplicateOfId,
         'campaignName': campaignName,
         'currency': currency,
         'history': history.map((e0) => e0.toJson()).toList(),
@@ -3313,7 +3346,7 @@ class CreatorSearchResult {
 
 class CreatorSearchResultAudience {
   const CreatorSearchResultAudience(
-      {this.countries, this.ageGroup, this.femalePercent});
+      {this.countries, this.verified, this.ageGroup, this.femalePercent});
 
   factory CreatorSearchResultAudience.fromJson(Map<String, dynamic> json) =>
       CreatorSearchResultAudience(
@@ -3321,6 +3354,7 @@ class CreatorSearchResultAudience {
             ? null
             : (json['countries'] as Map<String, dynamic>)
                 .map((k, v0) => MapEntry(k, (v0 as num).toInt())),
+        verified: json['verified'] == null ? null : json['verified'] as String,
         ageGroup: json['ageGroup'] == null ? null : json['ageGroup'] as String,
         femalePercent: json['femalePercent'] == null
             ? null
@@ -3330,6 +3364,10 @@ class CreatorSearchResultAudience {
   /// Percent of the audience per country, five at most
   final Map<String, int>? countries;
 
+  /// Present when the figures were read from that platform's own analytics of the creator's
+  /// connected account; absent: stated by the creator Always `youtube`.
+  final String? verified;
+
   /// The largest age group One of: `13-17`, `18-24`, `25-34`, `35-44`, `45+`.
   final String? ageGroup;
 
@@ -3337,6 +3375,7 @@ class CreatorSearchResultAudience {
 
   Map<String, dynamic> toJson() => {
         if (countries != null) 'countries': countries,
+        if (verified != null) 'verified': verified,
         if (ageGroup != null) 'ageGroup': ageGroup,
         if (femalePercent != null) 'femalePercent': femalePercent,
       };
@@ -5917,6 +5956,7 @@ class Organization {
       this.verifiedAt,
       this.suspendedAt,
       required this.createdAt,
+      required this.aiKeySet,
       required this.role,
       this.rating});
 
@@ -5957,6 +5997,7 @@ class Organization {
             ? null
             : DateTime.parse(json['suspendedAt'] as String),
         createdAt: DateTime.parse(json['createdAt'] as String),
+        aiKeySet: json['aiKeySet'] as bool,
         role: json['role'] as String,
         rating: json['rating'] == null
             ? null
@@ -6007,6 +6048,10 @@ class Organization {
 
   final DateTime createdAt;
 
+  /// Whether the organization has saved its own Anthropic API key (organization.ai_key.set); the
+  /// key itself is never returned
+  final bool aiKeySet;
+
   /// One of: `owner`, `admin`, `campaign_manager`, `recruiter`, `analyst`, `finance`, `viewer`.
   final String role;
 
@@ -6038,6 +6083,7 @@ class Organization {
         if (suspendedAt != null)
           'suspendedAt': suspendedAt!.toUtc().toIso8601String(),
         'createdAt': createdAt.toUtc().toIso8601String(),
+        'aiKeySet': aiKeySet,
         'role': role,
         if (rating != null) 'rating': rating!.toJson(),
       };
@@ -6386,7 +6432,7 @@ class CreatorProfile {
 
 class CreatorProfileAudience {
   const CreatorProfileAudience(
-      {this.countries, this.ageGroup, this.femalePercent});
+      {this.countries, this.verified, this.ageGroup, this.femalePercent});
 
   factory CreatorProfileAudience.fromJson(Map<String, dynamic> json) =>
       CreatorProfileAudience(
@@ -6394,6 +6440,7 @@ class CreatorProfileAudience {
             ? null
             : (json['countries'] as Map<String, dynamic>)
                 .map((k, v0) => MapEntry(k, (v0 as num).toInt())),
+        verified: json['verified'] == null ? null : json['verified'] as String,
         ageGroup: json['ageGroup'] == null ? null : json['ageGroup'] as String,
         femalePercent: json['femalePercent'] == null
             ? null
@@ -6403,6 +6450,10 @@ class CreatorProfileAudience {
   /// Percent of the audience per country, five at most
   final Map<String, int>? countries;
 
+  /// Present when the figures were read from that platform's own analytics of the creator's
+  /// connected account; absent: stated by the creator Always `youtube`.
+  final String? verified;
+
   /// The largest age group One of: `13-17`, `18-24`, `25-34`, `35-44`, `45+`.
   final String? ageGroup;
 
@@ -6410,6 +6461,7 @@ class CreatorProfileAudience {
 
   Map<String, dynamic> toJson() => {
         if (countries != null) 'countries': countries,
+        if (verified != null) 'verified': verified,
         if (ageGroup != null) 'ageGroup': ageGroup,
         if (femalePercent != null) 'femalePercent': femalePercent,
       };
@@ -9153,7 +9205,10 @@ class CreatorDraftChecksItem {
 
 class CreatorDraftPostMatch {
   const CreatorDraftPostMatch(
-      {required this.checkedAt, required this.ok, required this.problems});
+      {required this.checkedAt,
+      required this.ok,
+      required this.problems,
+      this.frames});
 
   factory CreatorDraftPostMatch.fromJson(Map<String, dynamic> json) =>
       CreatorDraftPostMatch(
@@ -9162,6 +9217,7 @@ class CreatorDraftPostMatch {
         problems: (json['problems'] as List<dynamic>)
             .map((e0) => e0 as String)
             .toList(),
+        frames: json['frames'] == null ? null : json['frames'] as String,
       );
 
   final DateTime checkedAt;
@@ -9170,10 +9226,17 @@ class CreatorDraftPostMatch {
 
   final List<String> problems;
 
+  /// The video itself, where the platform publishes pictures of it (YouTube): `match` when those
+  /// pictures are moments of the approved draft, `differ` when they are not (a problem), `unread`
+  /// when the draft is a link to a page and not a video file; absent where the platform gives no
+  /// pictures One of: `match`, `differ`, `unread`.
+  final String? frames;
+
   Map<String, dynamic> toJson() => {
         'checkedAt': checkedAt.toUtc().toIso8601String(),
         'ok': ok,
         'problems': problems,
+        if (frames != null) 'frames': frames,
       };
 }
 
@@ -9228,8 +9291,13 @@ class CreatorPublication {
       this.verifiedAt,
       this.lastSyncedAt,
       this.syncError,
+      this.angle,
+      this.adCode,
+      this.adCodeAt,
+      this.duplicateOfId,
       required this.campaignName,
       required this.currency,
+      this.rights,
       required this.history});
 
   factory CreatorPublication.fromJson(Map<String, dynamic> json) =>
@@ -9262,8 +9330,20 @@ class CreatorPublication {
             : DateTime.parse(json['lastSyncedAt'] as String),
         syncError:
             json['syncError'] == null ? null : json['syncError'] as String,
+        angle: json['angle'] == null ? null : json['angle'] as String,
+        adCode: json['adCode'] == null ? null : json['adCode'] as String,
+        adCodeAt: json['adCodeAt'] == null
+            ? null
+            : DateTime.parse(json['adCodeAt'] as String),
+        duplicateOfId: json['duplicateOfId'] == null
+            ? null
+            : json['duplicateOfId'] as String,
         campaignName: json['campaignName'] as String,
         currency: json['currency'] as String,
+        rights: json['rights'] == null
+            ? null
+            : CreatorPublicationRights.fromJson(
+                json['rights'] as Map<String, dynamic>),
         history: (json['history'] as List<dynamic>)
             .map((e0) => CreatorPublicationHistoryItem.fromJson(
                 e0 as Map<String, dynamic>))
@@ -9310,9 +9390,23 @@ class CreatorPublication {
 
   final String? syncError;
 
+  final String? angle;
+
+  final String? adCode;
+
+  final DateTime? adCodeAt;
+
+  /// Set when this is the same video as an earlier publication: it then waits for the brand's
+  /// review and earns nothing meanwhile
+  final String? duplicateOfId;
+
   final String campaignName;
 
   final String currency;
+
+  /// What the business may do with the clip beyond the creator's own post (the campaign's
+  /// `config.rights`); null when the campaign asks for nothing
+  final CreatorPublicationRights? rights;
 
   /// View counts over time, oldest first
   final List<CreatorPublicationHistoryItem> history;
@@ -9338,9 +9432,54 @@ class CreatorPublication {
         if (lastSyncedAt != null)
           'lastSyncedAt': lastSyncedAt!.toUtc().toIso8601String(),
         if (syncError != null) 'syncError': syncError,
+        if (angle != null) 'angle': angle,
+        if (adCode != null) 'adCode': adCode,
+        if (adCodeAt != null) 'adCodeAt': adCodeAt!.toUtc().toIso8601String(),
+        if (duplicateOfId != null) 'duplicateOfId': duplicateOfId,
         'campaignName': campaignName,
         'currency': currency,
+        if (rights != null) 'rights': rights!.toJson(),
         'history': history.map((e0) => e0.toJson()).toList(),
+      };
+}
+
+class CreatorPublicationRights {
+  const CreatorPublicationRights(
+      {required this.organicRepost,
+      required this.paidAds,
+      this.until,
+      required this.expired,
+      required this.adCode});
+
+  factory CreatorPublicationRights.fromJson(Map<String, dynamic> json) =>
+      CreatorPublicationRights(
+        organicRepost: json['organicRepost'] as bool,
+        paidAds: json['paidAds'] as bool,
+        until: json['until'] == null
+            ? null
+            : DateTime.parse(json['until'] as String),
+        expired: json['expired'] as bool,
+        adCode: json['adCode'] as bool,
+      );
+
+  final bool organicRepost;
+
+  final bool paidAds;
+
+  /// When the rights end; null: for as long as the clip is online
+  final DateTime? until;
+
+  final bool expired;
+
+  /// Whether the creator has given the ad code
+  final bool adCode;
+
+  Map<String, dynamic> toJson() => {
+        'organicRepost': organicRepost,
+        'paidAds': paidAds,
+        if (until != null) 'until': until!.toUtc().toIso8601String(),
+        'expired': expired,
+        'adCode': adCode,
       };
 }
 
@@ -9374,123 +9513,6 @@ class CreatorPublicationHistoryItem {
         'source': source,
         'confidence': confidence,
         'collectedAt': collectedAt.toUtc().toIso8601String(),
-      };
-}
-
-class CreatorPublicationRow {
-  const CreatorPublicationRow(
-      {required this.id,
-      required this.participationId,
-      required this.campaignId,
-      required this.creatorId,
-      this.socialAccountId,
-      required this.platform,
-      required this.url,
-      required this.normalizedUrl,
-      this.description,
-      this.evidenceUrl,
-      required this.status,
-      this.reviewNote,
-      required this.views,
-      required this.settledCents,
-      required this.submittedAt,
-      this.verifiedAt,
-      this.lastSyncedAt,
-      this.syncError});
-
-  factory CreatorPublicationRow.fromJson(Map<String, dynamic> json) =>
-      CreatorPublicationRow(
-        id: json['id'] as String,
-        participationId: json['participationId'] as String,
-        campaignId: json['campaignId'] as String,
-        creatorId: json['creatorId'] as String,
-        socialAccountId: json['socialAccountId'] == null
-            ? null
-            : json['socialAccountId'] as String,
-        platform: json['platform'] as String,
-        url: json['url'] as String,
-        normalizedUrl: json['normalizedUrl'] as String,
-        description:
-            json['description'] == null ? null : json['description'] as String,
-        evidenceUrl:
-            json['evidenceUrl'] == null ? null : json['evidenceUrl'] as String,
-        status: json['status'] as String,
-        reviewNote:
-            json['reviewNote'] == null ? null : json['reviewNote'] as String,
-        views: (json['views'] as num).toInt(),
-        settledCents: (json['settledCents'] as num).toInt(),
-        submittedAt: DateTime.parse(json['submittedAt'] as String),
-        verifiedAt: json['verifiedAt'] == null
-            ? null
-            : DateTime.parse(json['verifiedAt'] as String),
-        lastSyncedAt: json['lastSyncedAt'] == null
-            ? null
-            : DateTime.parse(json['lastSyncedAt'] as String),
-        syncError:
-            json['syncError'] == null ? null : json['syncError'] as String,
-      );
-
-  final String id;
-
-  final String participationId;
-
-  final String campaignId;
-
-  final String creatorId;
-
-  final String? socialAccountId;
-
-  /// One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.
-  final String platform;
-
-  final String url;
-
-  final String normalizedUrl;
-
-  final String? description;
-
-  final String? evidenceUrl;
-
-  /// One of: `submitted`, `pending_verification`, `verified`, `rejected`, `restricted`, `removed`,
-  /// `unavailable`.
-  final String status;
-
-  final String? reviewNote;
-
-  final int views;
-
-  /// Gross amount this publication has put into the earnings ledger so far
-  final int settledCents;
-
-  final DateTime submittedAt;
-
-  final DateTime? verifiedAt;
-
-  final DateTime? lastSyncedAt;
-
-  final String? syncError;
-
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'participationId': participationId,
-        'campaignId': campaignId,
-        'creatorId': creatorId,
-        if (socialAccountId != null) 'socialAccountId': socialAccountId,
-        'platform': platform,
-        'url': url,
-        'normalizedUrl': normalizedUrl,
-        if (description != null) 'description': description,
-        if (evidenceUrl != null) 'evidenceUrl': evidenceUrl,
-        'status': status,
-        if (reviewNote != null) 'reviewNote': reviewNote,
-        'views': views,
-        'settledCents': settledCents,
-        'submittedAt': submittedAt.toUtc().toIso8601String(),
-        if (verifiedAt != null)
-          'verifiedAt': verifiedAt!.toUtc().toIso8601String(),
-        if (lastSyncedAt != null)
-          'lastSyncedAt': lastSyncedAt!.toUtc().toIso8601String(),
-        if (syncError != null) 'syncError': syncError,
       };
 }
 
@@ -12195,7 +12217,7 @@ class PublicCreatorTrackRecord {
 
 class PublicCreatorAudience {
   const PublicCreatorAudience(
-      {this.countries, this.ageGroup, this.femalePercent});
+      {this.countries, this.verified, this.ageGroup, this.femalePercent});
 
   factory PublicCreatorAudience.fromJson(Map<String, dynamic> json) =>
       PublicCreatorAudience(
@@ -12203,6 +12225,7 @@ class PublicCreatorAudience {
             ? null
             : (json['countries'] as Map<String, dynamic>)
                 .map((k, v0) => MapEntry(k, (v0 as num).toInt())),
+        verified: json['verified'] == null ? null : json['verified'] as String,
         ageGroup: json['ageGroup'] == null ? null : json['ageGroup'] as String,
         femalePercent: json['femalePercent'] == null
             ? null
@@ -12212,6 +12235,10 @@ class PublicCreatorAudience {
   /// Percent of the audience per country, five at most
   final Map<String, int>? countries;
 
+  /// Present when the figures were read from that platform's own analytics of the creator's
+  /// connected account; absent: stated by the creator Always `youtube`.
+  final String? verified;
+
   /// The largest age group One of: `13-17`, `18-24`, `25-34`, `35-44`, `45+`.
   final String? ageGroup;
 
@@ -12219,6 +12246,7 @@ class PublicCreatorAudience {
 
   Map<String, dynamic> toJson() => {
         if (countries != null) 'countries': countries,
+        if (verified != null) 'verified': verified,
         if (ageGroup != null) 'ageGroup': ageGroup,
         if (femalePercent != null) 'femalePercent': femalePercent,
       };
@@ -13819,7 +13847,10 @@ class InvitationsCreateParams {
   /// People who are not on the platform yet: each gets an email with their own link Everyone on one
   /// of the organization's creator lists (creator_lists.list) The active and completed creators of
   /// another campaign, best first: invite a clipping campaign's top clippers into a referral
-  /// program
+  /// program People you know only by a social account. An account already verified here is invited
+  /// as its creator. Every other handle gets its own invitation with a `token`: send the link
+  /// yourself (no platform lets us message an account for you). Whoever signs up and verifies that
+  /// account lands in the campaign, with or without opening the link
   final Object? target;
 
   /// A personal note in the invitation. {name}, {username}, {campaign} and {brand} are filled in
@@ -14155,6 +14186,153 @@ class PublicationsReviewParams {
   Map<String, dynamic> toJson() => {
         'decision': decision,
         if (note != null) 'note': note,
+      };
+}
+
+class PublicationsReviewData {
+  const PublicationsReviewData(
+      {required this.id,
+      required this.participationId,
+      required this.campaignId,
+      required this.creatorId,
+      this.socialAccountId,
+      required this.platform,
+      required this.url,
+      required this.normalizedUrl,
+      this.description,
+      this.evidenceUrl,
+      required this.status,
+      this.reviewNote,
+      required this.views,
+      required this.settledCents,
+      required this.submittedAt,
+      this.verifiedAt,
+      this.lastSyncedAt,
+      this.syncError,
+      this.angle,
+      this.adCode,
+      this.adCodeAt,
+      this.duplicateOfId});
+
+  factory PublicationsReviewData.fromJson(Map<String, dynamic> json) =>
+      PublicationsReviewData(
+        id: json['id'] as String,
+        participationId: json['participationId'] as String,
+        campaignId: json['campaignId'] as String,
+        creatorId: json['creatorId'] as String,
+        socialAccountId: json['socialAccountId'] == null
+            ? null
+            : json['socialAccountId'] as String,
+        platform: json['platform'] as String,
+        url: json['url'] as String,
+        normalizedUrl: json['normalizedUrl'] as String,
+        description:
+            json['description'] == null ? null : json['description'] as String,
+        evidenceUrl:
+            json['evidenceUrl'] == null ? null : json['evidenceUrl'] as String,
+        status: json['status'] as String,
+        reviewNote:
+            json['reviewNote'] == null ? null : json['reviewNote'] as String,
+        views: (json['views'] as num).toInt(),
+        settledCents: (json['settledCents'] as num).toInt(),
+        submittedAt: DateTime.parse(json['submittedAt'] as String),
+        verifiedAt: json['verifiedAt'] == null
+            ? null
+            : DateTime.parse(json['verifiedAt'] as String),
+        lastSyncedAt: json['lastSyncedAt'] == null
+            ? null
+            : DateTime.parse(json['lastSyncedAt'] as String),
+        syncError:
+            json['syncError'] == null ? null : json['syncError'] as String,
+        angle: json['angle'] == null ? null : json['angle'] as String,
+        adCode: json['adCode'] == null ? null : json['adCode'] as String,
+        adCodeAt: json['adCodeAt'] == null
+            ? null
+            : DateTime.parse(json['adCodeAt'] as String),
+        duplicateOfId: json['duplicateOfId'] == null
+            ? null
+            : json['duplicateOfId'] as String,
+      );
+
+  final String id;
+
+  final String participationId;
+
+  final String campaignId;
+
+  final String creatorId;
+
+  final String? socialAccountId;
+
+  /// One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.
+  final String platform;
+
+  final String url;
+
+  final String normalizedUrl;
+
+  final String? description;
+
+  final String? evidenceUrl;
+
+  /// One of: `submitted`, `pending_verification`, `verified`, `rejected`, `restricted`, `removed`,
+  /// `unavailable`.
+  final String status;
+
+  final String? reviewNote;
+
+  final int views;
+
+  final int settledCents;
+
+  final DateTime submittedAt;
+
+  final DateTime? verifiedAt;
+
+  final DateTime? lastSyncedAt;
+
+  final String? syncError;
+
+  /// Which of the brief's angles the clip takes, when the creator said
+  final String? angle;
+
+  /// The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta
+  /// partnership ad code), in a campaign whose `config.rights.paidAds` is on
+  final String? adCode;
+
+  final DateTime? adCodeAt;
+
+  /// The earlier publication this is the same video as (by the same creator on another account, or
+  /// by another creator in the campaign). The first post of a video counts; a later one waits in
+  /// `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected
+  /// where the platform publishes pictures of the video (YouTube)
+  final String? duplicateOfId;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'participationId': participationId,
+        'campaignId': campaignId,
+        'creatorId': creatorId,
+        if (socialAccountId != null) 'socialAccountId': socialAccountId,
+        'platform': platform,
+        'url': url,
+        'normalizedUrl': normalizedUrl,
+        if (description != null) 'description': description,
+        if (evidenceUrl != null) 'evidenceUrl': evidenceUrl,
+        'status': status,
+        if (reviewNote != null) 'reviewNote': reviewNote,
+        'views': views,
+        'settledCents': settledCents,
+        'submittedAt': submittedAt.toUtc().toIso8601String(),
+        if (verifiedAt != null)
+          'verifiedAt': verifiedAt!.toUtc().toIso8601String(),
+        if (lastSyncedAt != null)
+          'lastSyncedAt': lastSyncedAt!.toUtc().toIso8601String(),
+        if (syncError != null) 'syncError': syncError,
+        if (angle != null) 'angle': angle,
+        if (adCode != null) 'adCode': adCode,
+        if (adCodeAt != null) 'adCodeAt': adCodeAt!.toUtc().toIso8601String(),
+        if (duplicateOfId != null) 'duplicateOfId': duplicateOfId,
       };
 }
 
@@ -15514,6 +15692,153 @@ class SandboxPublicationsSubmitParams {
       };
 }
 
+class SandboxPublicationsSubmitData {
+  const SandboxPublicationsSubmitData(
+      {required this.id,
+      required this.participationId,
+      required this.campaignId,
+      required this.creatorId,
+      this.socialAccountId,
+      required this.platform,
+      required this.url,
+      required this.normalizedUrl,
+      this.description,
+      this.evidenceUrl,
+      required this.status,
+      this.reviewNote,
+      required this.views,
+      required this.settledCents,
+      required this.submittedAt,
+      this.verifiedAt,
+      this.lastSyncedAt,
+      this.syncError,
+      this.angle,
+      this.adCode,
+      this.adCodeAt,
+      this.duplicateOfId});
+
+  factory SandboxPublicationsSubmitData.fromJson(Map<String, dynamic> json) =>
+      SandboxPublicationsSubmitData(
+        id: json['id'] as String,
+        participationId: json['participationId'] as String,
+        campaignId: json['campaignId'] as String,
+        creatorId: json['creatorId'] as String,
+        socialAccountId: json['socialAccountId'] == null
+            ? null
+            : json['socialAccountId'] as String,
+        platform: json['platform'] as String,
+        url: json['url'] as String,
+        normalizedUrl: json['normalizedUrl'] as String,
+        description:
+            json['description'] == null ? null : json['description'] as String,
+        evidenceUrl:
+            json['evidenceUrl'] == null ? null : json['evidenceUrl'] as String,
+        status: json['status'] as String,
+        reviewNote:
+            json['reviewNote'] == null ? null : json['reviewNote'] as String,
+        views: (json['views'] as num).toInt(),
+        settledCents: (json['settledCents'] as num).toInt(),
+        submittedAt: DateTime.parse(json['submittedAt'] as String),
+        verifiedAt: json['verifiedAt'] == null
+            ? null
+            : DateTime.parse(json['verifiedAt'] as String),
+        lastSyncedAt: json['lastSyncedAt'] == null
+            ? null
+            : DateTime.parse(json['lastSyncedAt'] as String),
+        syncError:
+            json['syncError'] == null ? null : json['syncError'] as String,
+        angle: json['angle'] == null ? null : json['angle'] as String,
+        adCode: json['adCode'] == null ? null : json['adCode'] as String,
+        adCodeAt: json['adCodeAt'] == null
+            ? null
+            : DateTime.parse(json['adCodeAt'] as String),
+        duplicateOfId: json['duplicateOfId'] == null
+            ? null
+            : json['duplicateOfId'] as String,
+      );
+
+  final String id;
+
+  final String participationId;
+
+  final String campaignId;
+
+  final String creatorId;
+
+  final String? socialAccountId;
+
+  /// One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.
+  final String platform;
+
+  final String url;
+
+  final String normalizedUrl;
+
+  final String? description;
+
+  final String? evidenceUrl;
+
+  /// One of: `submitted`, `pending_verification`, `verified`, `rejected`, `restricted`, `removed`,
+  /// `unavailable`.
+  final String status;
+
+  final String? reviewNote;
+
+  final int views;
+
+  final int settledCents;
+
+  final DateTime submittedAt;
+
+  final DateTime? verifiedAt;
+
+  final DateTime? lastSyncedAt;
+
+  final String? syncError;
+
+  /// Which of the brief's angles the clip takes, when the creator said
+  final String? angle;
+
+  /// The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta
+  /// partnership ad code), in a campaign whose `config.rights.paidAds` is on
+  final String? adCode;
+
+  final DateTime? adCodeAt;
+
+  /// The earlier publication this is the same video as (by the same creator on another account, or
+  /// by another creator in the campaign). The first post of a video counts; a later one waits in
+  /// `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected
+  /// where the platform publishes pictures of the video (YouTube)
+  final String? duplicateOfId;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'participationId': participationId,
+        'campaignId': campaignId,
+        'creatorId': creatorId,
+        if (socialAccountId != null) 'socialAccountId': socialAccountId,
+        'platform': platform,
+        'url': url,
+        'normalizedUrl': normalizedUrl,
+        if (description != null) 'description': description,
+        if (evidenceUrl != null) 'evidenceUrl': evidenceUrl,
+        'status': status,
+        if (reviewNote != null) 'reviewNote': reviewNote,
+        'views': views,
+        'settledCents': settledCents,
+        'submittedAt': submittedAt.toUtc().toIso8601String(),
+        if (verifiedAt != null)
+          'verifiedAt': verifiedAt!.toUtc().toIso8601String(),
+        if (lastSyncedAt != null)
+          'lastSyncedAt': lastSyncedAt!.toUtc().toIso8601String(),
+        if (syncError != null) 'syncError': syncError,
+        if (angle != null) 'angle': angle,
+        if (adCode != null) 'adCode': adCode,
+        if (adCodeAt != null) 'adCodeAt': adCodeAt!.toUtc().toIso8601String(),
+        if (duplicateOfId != null) 'duplicateOfId': duplicateOfId,
+      };
+}
+
 class SandboxPublicationsSetViewsParams {
   const SandboxPublicationsSetViewsParams({required this.views, this.removed});
 
@@ -15531,6 +15856,153 @@ class SandboxPublicationsSetViewsParams {
   Map<String, dynamic> toJson() => {
         'views': views,
         if (removed != null) 'removed': removed,
+      };
+}
+
+class SandboxPublicationsSetViewsData {
+  const SandboxPublicationsSetViewsData(
+      {required this.id,
+      required this.participationId,
+      required this.campaignId,
+      required this.creatorId,
+      this.socialAccountId,
+      required this.platform,
+      required this.url,
+      required this.normalizedUrl,
+      this.description,
+      this.evidenceUrl,
+      required this.status,
+      this.reviewNote,
+      required this.views,
+      required this.settledCents,
+      required this.submittedAt,
+      this.verifiedAt,
+      this.lastSyncedAt,
+      this.syncError,
+      this.angle,
+      this.adCode,
+      this.adCodeAt,
+      this.duplicateOfId});
+
+  factory SandboxPublicationsSetViewsData.fromJson(Map<String, dynamic> json) =>
+      SandboxPublicationsSetViewsData(
+        id: json['id'] as String,
+        participationId: json['participationId'] as String,
+        campaignId: json['campaignId'] as String,
+        creatorId: json['creatorId'] as String,
+        socialAccountId: json['socialAccountId'] == null
+            ? null
+            : json['socialAccountId'] as String,
+        platform: json['platform'] as String,
+        url: json['url'] as String,
+        normalizedUrl: json['normalizedUrl'] as String,
+        description:
+            json['description'] == null ? null : json['description'] as String,
+        evidenceUrl:
+            json['evidenceUrl'] == null ? null : json['evidenceUrl'] as String,
+        status: json['status'] as String,
+        reviewNote:
+            json['reviewNote'] == null ? null : json['reviewNote'] as String,
+        views: (json['views'] as num).toInt(),
+        settledCents: (json['settledCents'] as num).toInt(),
+        submittedAt: DateTime.parse(json['submittedAt'] as String),
+        verifiedAt: json['verifiedAt'] == null
+            ? null
+            : DateTime.parse(json['verifiedAt'] as String),
+        lastSyncedAt: json['lastSyncedAt'] == null
+            ? null
+            : DateTime.parse(json['lastSyncedAt'] as String),
+        syncError:
+            json['syncError'] == null ? null : json['syncError'] as String,
+        angle: json['angle'] == null ? null : json['angle'] as String,
+        adCode: json['adCode'] == null ? null : json['adCode'] as String,
+        adCodeAt: json['adCodeAt'] == null
+            ? null
+            : DateTime.parse(json['adCodeAt'] as String),
+        duplicateOfId: json['duplicateOfId'] == null
+            ? null
+            : json['duplicateOfId'] as String,
+      );
+
+  final String id;
+
+  final String participationId;
+
+  final String campaignId;
+
+  final String creatorId;
+
+  final String? socialAccountId;
+
+  /// One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.
+  final String platform;
+
+  final String url;
+
+  final String normalizedUrl;
+
+  final String? description;
+
+  final String? evidenceUrl;
+
+  /// One of: `submitted`, `pending_verification`, `verified`, `rejected`, `restricted`, `removed`,
+  /// `unavailable`.
+  final String status;
+
+  final String? reviewNote;
+
+  final int views;
+
+  final int settledCents;
+
+  final DateTime submittedAt;
+
+  final DateTime? verifiedAt;
+
+  final DateTime? lastSyncedAt;
+
+  final String? syncError;
+
+  /// Which of the brief's angles the clip takes, when the creator said
+  final String? angle;
+
+  /// The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta
+  /// partnership ad code), in a campaign whose `config.rights.paidAds` is on
+  final String? adCode;
+
+  final DateTime? adCodeAt;
+
+  /// The earlier publication this is the same video as (by the same creator on another account, or
+  /// by another creator in the campaign). The first post of a video counts; a later one waits in
+  /// `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected
+  /// where the platform publishes pictures of the video (YouTube)
+  final String? duplicateOfId;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'participationId': participationId,
+        'campaignId': campaignId,
+        'creatorId': creatorId,
+        if (socialAccountId != null) 'socialAccountId': socialAccountId,
+        'platform': platform,
+        'url': url,
+        'normalizedUrl': normalizedUrl,
+        if (description != null) 'description': description,
+        if (evidenceUrl != null) 'evidenceUrl': evidenceUrl,
+        'status': status,
+        if (reviewNote != null) 'reviewNote': reviewNote,
+        'views': views,
+        'settledCents': settledCents,
+        'submittedAt': submittedAt.toUtc().toIso8601String(),
+        if (verifiedAt != null)
+          'verifiedAt': verifiedAt!.toUtc().toIso8601String(),
+        if (lastSyncedAt != null)
+          'lastSyncedAt': lastSyncedAt!.toUtc().toIso8601String(),
+        if (syncError != null) 'syncError': syncError,
+        if (angle != null) 'angle': angle,
+        if (adCode != null) 'adCode': adCode,
+        if (adCodeAt != null) 'adCodeAt': adCodeAt!.toUtc().toIso8601String(),
+        if (duplicateOfId != null) 'duplicateOfId': duplicateOfId,
       };
 }
 
@@ -16392,6 +16864,52 @@ class OrganizationCampaignDefaultsUpdateParamsEligibility {
         if (requireVerifiedAccount != null)
           'requireVerifiedAccount': requireVerifiedAccount,
         if (requireApproval != null) 'requireApproval': requireApproval,
+      };
+}
+
+class OrganizationAiKeySetParams {
+  const OrganizationAiKeySetParams({required this.apiKey});
+
+  factory OrganizationAiKeySetParams.fromJson(Map<String, dynamic> json) =>
+      OrganizationAiKeySetParams(
+        apiKey: json['apiKey'] as String,
+      );
+
+  /// An Anthropic API key (sk-ant-...), from console.anthropic.com
+  final String apiKey;
+
+  Map<String, dynamic> toJson() => {
+        'apiKey': apiKey,
+      };
+}
+
+class OrganizationAiKeySetData {
+  const OrganizationAiKeySetData({required this.configured});
+
+  factory OrganizationAiKeySetData.fromJson(Map<String, dynamic> json) =>
+      OrganizationAiKeySetData(
+        configured: json['configured'] as bool,
+      );
+
+  final bool configured;
+
+  Map<String, dynamic> toJson() => {
+        'configured': configured,
+      };
+}
+
+class OrganizationAiKeyRemoveData {
+  const OrganizationAiKeyRemoveData({required this.configured});
+
+  factory OrganizationAiKeyRemoveData.fromJson(Map<String, dynamic> json) =>
+      OrganizationAiKeyRemoveData(
+        configured: json['configured'] as bool,
+      );
+
+  final bool configured;
+
+  Map<String, dynamic> toJson() => {
+        'configured': configured,
       };
 }
 
@@ -17315,6 +17833,7 @@ class CreatorPublicationsSubmitParams {
       required this.url,
       this.description,
       this.evidenceUrl,
+      this.angle,
       this.draftId});
 
   factory CreatorPublicationsSubmitParams.fromJson(Map<String, dynamic> json) =>
@@ -17326,6 +17845,7 @@ class CreatorPublicationsSubmitParams {
             json['description'] == null ? null : json['description'] as String,
         evidenceUrl:
             json['evidenceUrl'] == null ? null : json['evidenceUrl'] as String,
+        angle: json['angle'] == null ? null : json['angle'] as String,
         draftId: json['draftId'] == null ? null : json['draftId'] as String,
       );
 
@@ -17342,6 +17862,9 @@ class CreatorPublicationsSubmitParams {
   /// A link that supports the submission, such as an analytics screenshot
   final String? evidenceUrl;
 
+  /// Which of the brief's `angles` the clip takes; must be one of them when the brief lists any
+  final String? angle;
+
   /// The approved draft this clip was made from. Required when the campaign approves every
   /// publication first, or the creator's first one (422 says so)
   final String? draftId;
@@ -17352,7 +17875,151 @@ class CreatorPublicationsSubmitParams {
         'url': url,
         if (description != null) 'description': description,
         if (evidenceUrl != null) 'evidenceUrl': evidenceUrl,
+        if (angle != null) 'angle': angle,
         if (draftId != null) 'draftId': draftId,
+      };
+}
+
+class CreatorPublicationsSubmitData {
+  const CreatorPublicationsSubmitData(
+      {required this.id,
+      required this.participationId,
+      required this.campaignId,
+      required this.creatorId,
+      this.socialAccountId,
+      required this.platform,
+      required this.url,
+      required this.normalizedUrl,
+      this.description,
+      this.evidenceUrl,
+      required this.status,
+      this.reviewNote,
+      required this.views,
+      required this.settledCents,
+      required this.submittedAt,
+      this.verifiedAt,
+      this.lastSyncedAt,
+      this.syncError,
+      this.angle,
+      this.adCode,
+      this.adCodeAt,
+      this.duplicateOfId});
+
+  factory CreatorPublicationsSubmitData.fromJson(Map<String, dynamic> json) =>
+      CreatorPublicationsSubmitData(
+        id: json['id'] as String,
+        participationId: json['participationId'] as String,
+        campaignId: json['campaignId'] as String,
+        creatorId: json['creatorId'] as String,
+        socialAccountId: json['socialAccountId'] == null
+            ? null
+            : json['socialAccountId'] as String,
+        platform: json['platform'] as String,
+        url: json['url'] as String,
+        normalizedUrl: json['normalizedUrl'] as String,
+        description:
+            json['description'] == null ? null : json['description'] as String,
+        evidenceUrl:
+            json['evidenceUrl'] == null ? null : json['evidenceUrl'] as String,
+        status: json['status'] as String,
+        reviewNote:
+            json['reviewNote'] == null ? null : json['reviewNote'] as String,
+        views: (json['views'] as num).toInt(),
+        settledCents: (json['settledCents'] as num).toInt(),
+        submittedAt: DateTime.parse(json['submittedAt'] as String),
+        verifiedAt: json['verifiedAt'] == null
+            ? null
+            : DateTime.parse(json['verifiedAt'] as String),
+        lastSyncedAt: json['lastSyncedAt'] == null
+            ? null
+            : DateTime.parse(json['lastSyncedAt'] as String),
+        syncError:
+            json['syncError'] == null ? null : json['syncError'] as String,
+        angle: json['angle'] == null ? null : json['angle'] as String,
+        adCode: json['adCode'] == null ? null : json['adCode'] as String,
+        adCodeAt: json['adCodeAt'] == null
+            ? null
+            : DateTime.parse(json['adCodeAt'] as String),
+        duplicateOfId: json['duplicateOfId'] == null
+            ? null
+            : json['duplicateOfId'] as String,
+      );
+
+  final String id;
+
+  final String participationId;
+
+  final String campaignId;
+
+  final String creatorId;
+
+  final String? socialAccountId;
+
+  /// One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.
+  final String platform;
+
+  final String url;
+
+  final String normalizedUrl;
+
+  final String? description;
+
+  final String? evidenceUrl;
+
+  /// One of: `submitted`, `pending_verification`, `verified`, `rejected`, `restricted`, `removed`,
+  /// `unavailable`.
+  final String status;
+
+  final String? reviewNote;
+
+  final int views;
+
+  /// Gross amount this publication has put into the earnings ledger so far
+  final int settledCents;
+
+  final DateTime submittedAt;
+
+  final DateTime? verifiedAt;
+
+  final DateTime? lastSyncedAt;
+
+  final String? syncError;
+
+  final String? angle;
+
+  final String? adCode;
+
+  final DateTime? adCodeAt;
+
+  /// Set when this is the same video as an earlier publication: it then waits for the brand's
+  /// review and earns nothing meanwhile
+  final String? duplicateOfId;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'participationId': participationId,
+        'campaignId': campaignId,
+        'creatorId': creatorId,
+        if (socialAccountId != null) 'socialAccountId': socialAccountId,
+        'platform': platform,
+        'url': url,
+        'normalizedUrl': normalizedUrl,
+        if (description != null) 'description': description,
+        if (evidenceUrl != null) 'evidenceUrl': evidenceUrl,
+        'status': status,
+        if (reviewNote != null) 'reviewNote': reviewNote,
+        'views': views,
+        'settledCents': settledCents,
+        'submittedAt': submittedAt.toUtc().toIso8601String(),
+        if (verifiedAt != null)
+          'verifiedAt': verifiedAt!.toUtc().toIso8601String(),
+        if (lastSyncedAt != null)
+          'lastSyncedAt': lastSyncedAt!.toUtc().toIso8601String(),
+        if (syncError != null) 'syncError': syncError,
+        if (angle != null) 'angle': angle,
+        if (adCode != null) 'adCode': adCode,
+        if (adCodeAt != null) 'adCodeAt': adCodeAt!.toUtc().toIso8601String(),
+        if (duplicateOfId != null) 'duplicateOfId': duplicateOfId,
       };
 }
 
@@ -17374,6 +18041,310 @@ class CreatorPublicationsUpdateParams {
   Map<String, dynamic> toJson() => {
         if (description != null) 'description': description,
         if (evidenceUrl != null) 'evidenceUrl': evidenceUrl,
+      };
+}
+
+class CreatorPublicationsUpdateData {
+  const CreatorPublicationsUpdateData(
+      {required this.id,
+      required this.participationId,
+      required this.campaignId,
+      required this.creatorId,
+      this.socialAccountId,
+      required this.platform,
+      required this.url,
+      required this.normalizedUrl,
+      this.description,
+      this.evidenceUrl,
+      required this.status,
+      this.reviewNote,
+      required this.views,
+      required this.settledCents,
+      required this.submittedAt,
+      this.verifiedAt,
+      this.lastSyncedAt,
+      this.syncError,
+      this.angle,
+      this.adCode,
+      this.adCodeAt,
+      this.duplicateOfId});
+
+  factory CreatorPublicationsUpdateData.fromJson(Map<String, dynamic> json) =>
+      CreatorPublicationsUpdateData(
+        id: json['id'] as String,
+        participationId: json['participationId'] as String,
+        campaignId: json['campaignId'] as String,
+        creatorId: json['creatorId'] as String,
+        socialAccountId: json['socialAccountId'] == null
+            ? null
+            : json['socialAccountId'] as String,
+        platform: json['platform'] as String,
+        url: json['url'] as String,
+        normalizedUrl: json['normalizedUrl'] as String,
+        description:
+            json['description'] == null ? null : json['description'] as String,
+        evidenceUrl:
+            json['evidenceUrl'] == null ? null : json['evidenceUrl'] as String,
+        status: json['status'] as String,
+        reviewNote:
+            json['reviewNote'] == null ? null : json['reviewNote'] as String,
+        views: (json['views'] as num).toInt(),
+        settledCents: (json['settledCents'] as num).toInt(),
+        submittedAt: DateTime.parse(json['submittedAt'] as String),
+        verifiedAt: json['verifiedAt'] == null
+            ? null
+            : DateTime.parse(json['verifiedAt'] as String),
+        lastSyncedAt: json['lastSyncedAt'] == null
+            ? null
+            : DateTime.parse(json['lastSyncedAt'] as String),
+        syncError:
+            json['syncError'] == null ? null : json['syncError'] as String,
+        angle: json['angle'] == null ? null : json['angle'] as String,
+        adCode: json['adCode'] == null ? null : json['adCode'] as String,
+        adCodeAt: json['adCodeAt'] == null
+            ? null
+            : DateTime.parse(json['adCodeAt'] as String),
+        duplicateOfId: json['duplicateOfId'] == null
+            ? null
+            : json['duplicateOfId'] as String,
+      );
+
+  final String id;
+
+  final String participationId;
+
+  final String campaignId;
+
+  final String creatorId;
+
+  final String? socialAccountId;
+
+  /// One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.
+  final String platform;
+
+  final String url;
+
+  final String normalizedUrl;
+
+  final String? description;
+
+  final String? evidenceUrl;
+
+  /// One of: `submitted`, `pending_verification`, `verified`, `rejected`, `restricted`, `removed`,
+  /// `unavailable`.
+  final String status;
+
+  final String? reviewNote;
+
+  final int views;
+
+  /// Gross amount this publication has put into the earnings ledger so far
+  final int settledCents;
+
+  final DateTime submittedAt;
+
+  final DateTime? verifiedAt;
+
+  final DateTime? lastSyncedAt;
+
+  final String? syncError;
+
+  final String? angle;
+
+  final String? adCode;
+
+  final DateTime? adCodeAt;
+
+  /// Set when this is the same video as an earlier publication: it then waits for the brand's
+  /// review and earns nothing meanwhile
+  final String? duplicateOfId;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'participationId': participationId,
+        'campaignId': campaignId,
+        'creatorId': creatorId,
+        if (socialAccountId != null) 'socialAccountId': socialAccountId,
+        'platform': platform,
+        'url': url,
+        'normalizedUrl': normalizedUrl,
+        if (description != null) 'description': description,
+        if (evidenceUrl != null) 'evidenceUrl': evidenceUrl,
+        'status': status,
+        if (reviewNote != null) 'reviewNote': reviewNote,
+        'views': views,
+        'settledCents': settledCents,
+        'submittedAt': submittedAt.toUtc().toIso8601String(),
+        if (verifiedAt != null)
+          'verifiedAt': verifiedAt!.toUtc().toIso8601String(),
+        if (lastSyncedAt != null)
+          'lastSyncedAt': lastSyncedAt!.toUtc().toIso8601String(),
+        if (syncError != null) 'syncError': syncError,
+        if (angle != null) 'angle': angle,
+        if (adCode != null) 'adCode': adCode,
+        if (adCodeAt != null) 'adCodeAt': adCodeAt!.toUtc().toIso8601String(),
+        if (duplicateOfId != null) 'duplicateOfId': duplicateOfId,
+      };
+}
+
+class CreatorPublicationsAdCodeSetParams {
+  const CreatorPublicationsAdCodeSetParams({this.code});
+
+  factory CreatorPublicationsAdCodeSetParams.fromJson(
+          Map<String, dynamic> json) =>
+      CreatorPublicationsAdCodeSetParams(
+        code: json['code'] == null ? null : json['code'] as String,
+      );
+
+  /// The code exactly as the platform shows it; null withdraws it
+  final String? code;
+
+  Map<String, dynamic> toJson() => {
+        if (code != null) 'code': code,
+      };
+}
+
+class CreatorPublicationsAdCodeSetData {
+  const CreatorPublicationsAdCodeSetData(
+      {required this.id,
+      required this.participationId,
+      required this.campaignId,
+      required this.creatorId,
+      this.socialAccountId,
+      required this.platform,
+      required this.url,
+      required this.normalizedUrl,
+      this.description,
+      this.evidenceUrl,
+      required this.status,
+      this.reviewNote,
+      required this.views,
+      required this.settledCents,
+      required this.submittedAt,
+      this.verifiedAt,
+      this.lastSyncedAt,
+      this.syncError,
+      this.angle,
+      this.adCode,
+      this.adCodeAt,
+      this.duplicateOfId});
+
+  factory CreatorPublicationsAdCodeSetData.fromJson(
+          Map<String, dynamic> json) =>
+      CreatorPublicationsAdCodeSetData(
+        id: json['id'] as String,
+        participationId: json['participationId'] as String,
+        campaignId: json['campaignId'] as String,
+        creatorId: json['creatorId'] as String,
+        socialAccountId: json['socialAccountId'] == null
+            ? null
+            : json['socialAccountId'] as String,
+        platform: json['platform'] as String,
+        url: json['url'] as String,
+        normalizedUrl: json['normalizedUrl'] as String,
+        description:
+            json['description'] == null ? null : json['description'] as String,
+        evidenceUrl:
+            json['evidenceUrl'] == null ? null : json['evidenceUrl'] as String,
+        status: json['status'] as String,
+        reviewNote:
+            json['reviewNote'] == null ? null : json['reviewNote'] as String,
+        views: (json['views'] as num).toInt(),
+        settledCents: (json['settledCents'] as num).toInt(),
+        submittedAt: DateTime.parse(json['submittedAt'] as String),
+        verifiedAt: json['verifiedAt'] == null
+            ? null
+            : DateTime.parse(json['verifiedAt'] as String),
+        lastSyncedAt: json['lastSyncedAt'] == null
+            ? null
+            : DateTime.parse(json['lastSyncedAt'] as String),
+        syncError:
+            json['syncError'] == null ? null : json['syncError'] as String,
+        angle: json['angle'] == null ? null : json['angle'] as String,
+        adCode: json['adCode'] == null ? null : json['adCode'] as String,
+        adCodeAt: json['adCodeAt'] == null
+            ? null
+            : DateTime.parse(json['adCodeAt'] as String),
+        duplicateOfId: json['duplicateOfId'] == null
+            ? null
+            : json['duplicateOfId'] as String,
+      );
+
+  final String id;
+
+  final String participationId;
+
+  final String campaignId;
+
+  final String creatorId;
+
+  final String? socialAccountId;
+
+  /// One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.
+  final String platform;
+
+  final String url;
+
+  final String normalizedUrl;
+
+  final String? description;
+
+  final String? evidenceUrl;
+
+  /// One of: `submitted`, `pending_verification`, `verified`, `rejected`, `restricted`, `removed`,
+  /// `unavailable`.
+  final String status;
+
+  final String? reviewNote;
+
+  final int views;
+
+  /// Gross amount this publication has put into the earnings ledger so far
+  final int settledCents;
+
+  final DateTime submittedAt;
+
+  final DateTime? verifiedAt;
+
+  final DateTime? lastSyncedAt;
+
+  final String? syncError;
+
+  final String? angle;
+
+  final String? adCode;
+
+  final DateTime? adCodeAt;
+
+  /// Set when this is the same video as an earlier publication: it then waits for the brand's
+  /// review and earns nothing meanwhile
+  final String? duplicateOfId;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'participationId': participationId,
+        'campaignId': campaignId,
+        'creatorId': creatorId,
+        if (socialAccountId != null) 'socialAccountId': socialAccountId,
+        'platform': platform,
+        'url': url,
+        'normalizedUrl': normalizedUrl,
+        if (description != null) 'description': description,
+        if (evidenceUrl != null) 'evidenceUrl': evidenceUrl,
+        'status': status,
+        if (reviewNote != null) 'reviewNote': reviewNote,
+        'views': views,
+        'settledCents': settledCents,
+        'submittedAt': submittedAt.toUtc().toIso8601String(),
+        if (verifiedAt != null)
+          'verifiedAt': verifiedAt!.toUtc().toIso8601String(),
+        if (lastSyncedAt != null)
+          'lastSyncedAt': lastSyncedAt!.toUtc().toIso8601String(),
+        if (syncError != null) 'syncError': syncError,
+        if (angle != null) 'angle': angle,
+        if (adCode != null) 'adCode': adCode,
+        if (adCodeAt != null) 'adCodeAt': adCodeAt!.toUtc().toIso8601String(),
+        if (duplicateOfId != null) 'duplicateOfId': duplicateOfId,
       };
 }
 

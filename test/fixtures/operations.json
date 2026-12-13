@@ -356,6 +356,11 @@
      "key": 1
     },
     "referralCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+    "rights": {
+     "organicRepost": true,
+     "paidAds": true,
+     "durationDays": 1
+    },
     "keepUpDays": 1,
     "viewWindowDays": 1,
     "minQualifyingViews": 1,
@@ -577,6 +582,11 @@
      "key": 1
     },
     "referralCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+    "rights": {
+     "organicRepost": true,
+     "paidAds": true,
+     "durationDays": 1
+    },
     "keepUpDays": 1,
     "viewWindowDays": 1,
     "minQualifyingViews": 1,
@@ -1615,6 +1625,8 @@
      "token": "text",
      "creatorId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
      "email": "text",
+     "platform": "tiktok",
+     "handle": "text",
      "message": "text",
      "followUpDays": [
       1
@@ -1661,6 +1673,8 @@
      "token": "text",
      "creatorId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
      "email": "text",
+     "platform": "tiktok",
+     "handle": "text",
      "message": "text",
      "followUpDays": [
       1
@@ -1693,6 +1707,8 @@
     "token": "text",
     "creatorId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
     "email": "text",
+    "platform": "tiktok",
+    "handle": "text",
     "message": "text",
     "followUpDays": [
      1
@@ -1723,6 +1739,8 @@
     "token": "text",
     "creatorId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
     "email": "text",
+    "platform": "tiktok",
+    "handle": "text",
     "message": "text",
     "followUpDays": [
      1
@@ -1793,7 +1811,8 @@
       "ok": true,
       "problems": [
        "text"
-      ]
+      ],
+      "frames": "match"
      },
      "submittedAt": "2026-01-02T03:04:05.678Z",
      "decidedAt": "2026-01-02T03:04:05.678Z",
@@ -1864,7 +1883,8 @@
      "ok": true,
      "problems": [
       "text"
-     ]
+     ],
+     "frames": "match"
     },
     "submittedAt": "2026-01-02T03:04:05.678Z",
     "decidedAt": "2026-01-02T03:04:05.678Z",
@@ -1937,7 +1957,8 @@
      "ok": true,
      "problems": [
       "text"
-     ]
+     ],
+     "frames": "match"
     },
     "submittedAt": "2026-01-02T03:04:05.678Z",
     "decidedAt": "2026-01-02T03:04:05.678Z",
@@ -2010,7 +2031,8 @@
      "ok": true,
      "problems": [
       "text"
-     ]
+     ],
+     "frames": "match"
     },
     "submittedAt": "2026-01-02T03:04:05.678Z",
     "decidedAt": "2026-01-02T03:04:05.678Z",
@@ -2083,7 +2105,8 @@
      "ok": true,
      "problems": [
       "text"
-     ]
+     ],
+     "frames": "match"
     },
     "submittedAt": "2026-01-02T03:04:05.678Z",
     "decidedAt": "2026-01-02T03:04:05.678Z",
@@ -2135,6 +2158,8 @@
    "campaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
    "status": "submitted",
    "platform": "tiktok",
+   "creatorId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+   "angle": "text",
    "minViews": 1,
    "sort": "newest"
   },
@@ -2161,10 +2186,23 @@
      "verifiedAt": "2026-01-02T03:04:05.678Z",
      "lastSyncedAt": "2026-01-02T03:04:05.678Z",
      "syncError": "text",
+     "angle": "text",
+     "adCode": "text",
+     "adCodeAt": "2026-01-02T03:04:05.678Z",
+     "duplicateOfId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
      "creatorName": "text",
      "creatorUsername": "text",
      "accountHandle": "text",
-     "campaignName": "text"
+     "campaignName": "text",
+     "currency": "text",
+     "downloadUrl": "text",
+     "rights": {
+      "organicRepost": true,
+      "paidAds": true,
+      "until": "2026-01-02T03:04:05.678Z",
+      "expired": true,
+      "adCode": true
+     }
     }
    ],
    "pagination": {
@@ -2205,7 +2243,11 @@
     "submittedAt": "2026-01-02T03:04:05.678Z",
     "verifiedAt": "2026-01-02T03:04:05.678Z",
     "lastSyncedAt": "2026-01-02T03:04:05.678Z",
-    "syncError": "text"
+    "syncError": "text",
+    "angle": "text",
+    "adCode": "text",
+    "adCodeAt": "2026-01-02T03:04:05.678Z",
+    "duplicateOfId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b"
    }
   }
  },
@@ -2238,6 +2280,10 @@
     "verifiedAt": "2026-01-02T03:04:05.678Z",
     "lastSyncedAt": "2026-01-02T03:04:05.678Z",
     "syncError": "text",
+    "angle": "text",
+    "adCode": "text",
+    "adCodeAt": "2026-01-02T03:04:05.678Z",
+    "duplicateOfId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
     "campaignName": "text",
     "currency": "text",
     "history": [
@@ -2834,6 +2880,7 @@
       "countries": {
        "key": 1
       },
+      "verified": "youtube",
       "ageGroup": "13-17",
       "femalePercent": 1
      },
@@ -3827,7 +3874,8 @@
      "ok": true,
      "problems": [
       "text"
-     ]
+     ],
+     "frames": "match"
     },
     "submittedAt": "2026-01-02T03:04:05.678Z",
     "decidedAt": "2026-01-02T03:04:05.678Z",
@@ -3870,7 +3918,11 @@
     "submittedAt": "2026-01-02T03:04:05.678Z",
     "verifiedAt": "2026-01-02T03:04:05.678Z",
     "lastSyncedAt": "2026-01-02T03:04:05.678Z",
-    "syncError": "text"
+    "syncError": "text",
+    "angle": "text",
+    "adCode": "text",
+    "adCodeAt": "2026-01-02T03:04:05.678Z",
+    "duplicateOfId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b"
    }
   }
  },
@@ -3905,7 +3957,11 @@
     "submittedAt": "2026-01-02T03:04:05.678Z",
     "verifiedAt": "2026-01-02T03:04:05.678Z",
     "lastSyncedAt": "2026-01-02T03:04:05.678Z",
-    "syncError": "text"
+    "syncError": "text",
+    "angle": "text",
+    "adCode": "text",
+    "adCodeAt": "2026-01-02T03:04:05.678Z",
+    "duplicateOfId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b"
    }
   }
  },
@@ -4813,6 +4869,7 @@
     "verifiedAt": "2026-01-02T03:04:05.678Z",
     "suspendedAt": "2026-01-02T03:04:05.678Z",
     "createdAt": "2026-01-02T03:04:05.678Z",
+    "aiKeySet": true,
     "role": "owner",
     "rating": {
      "average": 1.5,
@@ -4863,6 +4920,7 @@
     "verifiedAt": "2026-01-02T03:04:05.678Z",
     "suspendedAt": "2026-01-02T03:04:05.678Z",
     "createdAt": "2026-01-02T03:04:05.678Z",
+    "aiKeySet": true,
     "role": "owner",
     "rating": {
      "average": 1.5,
@@ -4921,6 +4979,7 @@
     "verifiedAt": "2026-01-02T03:04:05.678Z",
     "suspendedAt": "2026-01-02T03:04:05.678Z",
     "createdAt": "2026-01-02T03:04:05.678Z",
+    "aiKeySet": true,
     "role": "owner",
     "rating": {
      "average": 1.5,
@@ -4996,6 +5055,34 @@
      "requireVerifiedAccount": true,
      "requireApproval": true
     }
+   }
+  }
+ },
+ "organization.ai_key.set": {
+  "method": "PUT",
+  "path": "/api/v1/organization/ai-key",
+  "pathParams": {},
+  "query": {},
+  "body": {
+   "apiKey": "text"
+  },
+  "status": 200,
+  "response": {
+   "data": {
+    "configured": true
+   }
+  }
+ },
+ "organization.ai_key.remove": {
+  "method": "DELETE",
+  "path": "/api/v1/organization/ai-key",
+  "pathParams": {},
+  "query": {},
+  "body": null,
+  "status": 200,
+  "response": {
+   "data": {
+    "configured": true
    }
   }
  },
@@ -5193,6 +5280,7 @@
      "countries": {
       "key": 1
      },
+     "verified": "youtube",
      "ageGroup": "13-17",
      "femalePercent": 1
     },
@@ -5319,6 +5407,7 @@
      "countries": {
       "key": 1
      },
+     "verified": "youtube",
      "ageGroup": "13-17",
      "femalePercent": 1
     },
@@ -6195,6 +6284,11 @@
       "key": 1
      },
      "referralCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+     "rights": {
+      "organicRepost": true,
+      "paidAds": true,
+      "durationDays": 1
+     },
      "keepUpDays": 1,
      "viewWindowDays": 1,
      "minQualifyingViews": 1,
@@ -6629,7 +6723,8 @@
       "ok": true,
       "problems": [
        "text"
-      ]
+      ],
+      "frames": "match"
      },
      "submittedAt": "2026-01-02T03:04:05.678Z",
      "decidedAt": "2026-01-02T03:04:05.678Z",
@@ -6710,7 +6805,8 @@
      "ok": true,
      "problems": [
       "text"
-     ]
+     ],
+     "frames": "match"
     },
     "submittedAt": "2026-01-02T03:04:05.678Z",
     "decidedAt": "2026-01-02T03:04:05.678Z",
@@ -6775,7 +6871,8 @@
      "ok": true,
      "problems": [
       "text"
-     ]
+     ],
+     "frames": "match"
     },
     "submittedAt": "2026-01-02T03:04:05.678Z",
     "decidedAt": "2026-01-02T03:04:05.678Z",
@@ -6850,7 +6947,8 @@
      "ok": true,
      "problems": [
       "text"
-     ]
+     ],
+     "frames": "match"
     },
     "submittedAt": "2026-01-02T03:04:05.678Z",
     "decidedAt": "2026-01-02T03:04:05.678Z",
@@ -6915,8 +7013,19 @@
      "verifiedAt": "2026-01-02T03:04:05.678Z",
      "lastSyncedAt": "2026-01-02T03:04:05.678Z",
      "syncError": "text",
+     "angle": "text",
+     "adCode": "text",
+     "adCodeAt": "2026-01-02T03:04:05.678Z",
+     "duplicateOfId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
      "campaignName": "text",
      "currency": "text",
+     "rights": {
+      "organicRepost": true,
+      "paidAds": true,
+      "until": "2026-01-02T03:04:05.678Z",
+      "expired": true,
+      "adCode": true
+     },
      "history": [
       {
        "value": 1,
@@ -6945,6 +7054,7 @@
    "url": "https://example.com/x",
    "description": "text",
    "evidenceUrl": "https://example.com/x",
+   "angle": "text",
    "draftId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b"
   },
   "status": 201,
@@ -6967,7 +7077,11 @@
     "submittedAt": "2026-01-02T03:04:05.678Z",
     "verifiedAt": "2026-01-02T03:04:05.678Z",
     "lastSyncedAt": "2026-01-02T03:04:05.678Z",
-    "syncError": "text"
+    "syncError": "text",
+    "angle": "text",
+    "adCode": "text",
+    "adCodeAt": "2026-01-02T03:04:05.678Z",
+    "duplicateOfId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b"
    }
   }
  },
@@ -7000,8 +7114,19 @@
     "verifiedAt": "2026-01-02T03:04:05.678Z",
     "lastSyncedAt": "2026-01-02T03:04:05.678Z",
     "syncError": "text",
+    "angle": "text",
+    "adCode": "text",
+    "adCodeAt": "2026-01-02T03:04:05.678Z",
+    "duplicateOfId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
     "campaignName": "text",
     "currency": "text",
+    "rights": {
+     "organicRepost": true,
+     "paidAds": true,
+     "until": "2026-01-02T03:04:05.678Z",
+     "expired": true,
+     "adCode": true
+    },
     "history": [
      {
       "value": 1,
@@ -7044,7 +7169,49 @@
     "submittedAt": "2026-01-02T03:04:05.678Z",
     "verifiedAt": "2026-01-02T03:04:05.678Z",
     "lastSyncedAt": "2026-01-02T03:04:05.678Z",
-    "syncError": "text"
+    "syncError": "text",
+    "angle": "text",
+    "adCode": "text",
+    "adCodeAt": "2026-01-02T03:04:05.678Z",
+    "duplicateOfId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b"
+   }
+  }
+ },
+ "creator.publications.ad_code.set": {
+  "method": "PUT",
+  "path": "/api/v1/creator/publications/{id}/ad-code",
+  "pathParams": {
+   "id": "id-id"
+  },
+  "query": {},
+  "body": {
+   "code": "text"
+  },
+  "status": 200,
+  "response": {
+   "data": {
+    "id": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+    "participationId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+    "campaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+    "creatorId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+    "socialAccountId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+    "platform": "tiktok",
+    "url": "text",
+    "normalizedUrl": "text",
+    "description": "text",
+    "evidenceUrl": "text",
+    "status": "submitted",
+    "reviewNote": "text",
+    "views": 1,
+    "settledCents": 1,
+    "submittedAt": "2026-01-02T03:04:05.678Z",
+    "verifiedAt": "2026-01-02T03:04:05.678Z",
+    "lastSyncedAt": "2026-01-02T03:04:05.678Z",
+    "syncError": "text",
+    "angle": "text",
+    "adCode": "text",
+    "adCodeAt": "2026-01-02T03:04:05.678Z",
+    "duplicateOfId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b"
    }
   }
  },
@@ -8438,6 +8605,11 @@
       "key": 1
      },
      "referralCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+     "rights": {
+      "organicRepost": true,
+      "paidAds": true,
+      "durationDays": 1
+     },
      "keepUpDays": 1,
      "viewWindowDays": 1,
      "minQualifyingViews": 1,
@@ -8773,6 +8945,7 @@
      "countries": {
       "key": 1
      },
+     "verified": "youtube",
      "ageGroup": "13-17",
      "femalePercent": 1
     },
