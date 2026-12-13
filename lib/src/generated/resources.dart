@@ -941,8 +941,9 @@ class InvitationsResource {
 
   /// List a campaign's invitations
   ///
-  /// Invitations sent for one campaign: to creators, to email addresses, and open links, with their
-  /// status. `token` is the secret part of the invitation link. Reads only.
+  /// Invitations sent for one campaign: to creators, to email addresses, to social handles
+  /// (`platform` and `handle`), and open links, with their status. `token` is the secret part of
+  /// the invitation link (https://clickambassador.com/invite/{token}). Reads only.
   ///
   /// Operation `invitations.list`; audience business; scope `invitations:read`.
   Future<ListPage<Invitation>> list(
@@ -1207,6 +1208,8 @@ class PublicationsResource {
       String? campaignId,
       String? status,
       String? platform,
+      String? creatorId,
+      String? angle,
       int? minViews,
       String? sort,
       RequestOptions? options}) async {
@@ -1218,6 +1221,8 @@ class PublicationsResource {
         'campaignId': campaignId,
         'status': status,
         'platform': platform,
+        'creatorId': creatorId,
+        'angle': angle,
         'minViews': minViews?.toString(),
         'sort': sort
       },
@@ -1234,6 +1239,8 @@ class PublicationsResource {
       String? campaignId,
       String? status,
       String? platform,
+      String? creatorId,
+      String? angle,
       int? minViews,
       String? sort,
       RequestOptions? options}) {
@@ -1245,6 +1252,8 @@ class PublicationsResource {
         'campaignId': campaignId,
         'status': status,
         'platform': platform,
+        'creatorId': creatorId,
+        'angle': angle,
         'minViews': minViews?.toString(),
         'sort': sort
       },
@@ -1263,7 +1272,8 @@ class PublicationsResource {
   ///
   /// Operation `publications.review`; audience business; scope `publications:write`, `money:write`;
   /// moves money (also needs `money:write`).
-  Future<Publication> review(String id, PublicationsReviewParams params,
+  Future<PublicationsReviewData> review(
+      String id, PublicationsReviewParams params,
       {RequestOptions? options}) async {
     final response = await _client.execute(
       'publications.review',
@@ -1271,8 +1281,8 @@ class PublicationsResource {
       body: params.toJson(),
       options: options,
     );
-    return response.decode(
-        (json) => Publication.fromJson(json['data'] as Map<String, dynamic>));
+    return response.decode((json) =>
+        PublicationsReviewData.fromJson(json['data'] as Map<String, dynamic>));
   }
 
   /// One publication with its view history
@@ -2504,15 +2514,16 @@ class SandboxPublicationsResource {
   /// views later with sandbox.publications.set_views.
   ///
   /// Operation `sandbox.publications.submit`; audience business; scope `campaigns:write`.
-  Future<Publication> submit(SandboxPublicationsSubmitParams params,
+  Future<SandboxPublicationsSubmitData> submit(
+      SandboxPublicationsSubmitParams params,
       {RequestOptions? options}) async {
     final response = await _client.execute(
       'sandbox.publications.submit',
       body: params.toJson(),
       options: options,
     );
-    return response.decode(
-        (json) => Publication.fromJson(json['data'] as Map<String, dynamic>));
+    return response.decode((json) => SandboxPublicationsSubmitData.fromJson(
+        json['data'] as Map<String, dynamic>));
   }
 
   /// Set what the platform reports for a sandbox clip
@@ -2523,7 +2534,7 @@ class SandboxPublicationsResource {
   /// the campaign's `keepUpDays` has not passed.
   ///
   /// Operation `sandbox.publications.set_views`; audience business; scope `campaigns:write`.
-  Future<Publication> setViews(
+  Future<SandboxPublicationsSetViewsData> setViews(
       String id, SandboxPublicationsSetViewsParams params,
       {RequestOptions? options}) async {
     final response = await _client.execute(
@@ -2532,8 +2543,8 @@ class SandboxPublicationsResource {
       body: params.toJson(),
       options: options,
     );
-    return response.decode(
-        (json) => Publication.fromJson(json['data'] as Map<String, dynamic>));
+    return response.decode((json) => SandboxPublicationsSetViewsData.fromJson(
+        json['data'] as Map<String, dynamic>));
   }
 }
 
@@ -3265,6 +3276,8 @@ class OrganizationResource {
   OrganizationCampaignDefaultsResource get campaignDefaults =>
       OrganizationCampaignDefaultsResource(_client);
 
+  OrganizationAiKeyResource get aiKey => OrganizationAiKeyResource(_client);
+
   /// The token's organization
   ///
   /// The organization's profile and public company page (tagline, cover, accent colour, links,
@@ -3365,6 +3378,50 @@ class OrganizationCampaignDefaultsResource {
     );
     return response.decode((json) =>
         CampaignDefaults.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `organization.ai_key.*`
+class OrganizationAiKeyResource {
+  const OrganizationAiKeyResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// Save the organization's own Anthropic API key
+  ///
+  /// AI features run on the organization's own Anthropic key, never on one of ours: with a key
+  /// saved, a creator's draft is also read for prohibited claims made in other words, and Anthropic
+  /// bills the key's owner for those few calls. Without a key the drafts are still checked word for
+  /// word. The key is checked with Anthropic first (a wrong one is refused with `invalid`), stored
+  /// encrypted, replaces any earlier key and is never returned: organization.get only says
+  /// `aiKeySet`. Needs a member who manages the organization.
+  ///
+  /// Operation `organization.ai_key.set`; audience business; scope `organization:write`.
+  Future<OrganizationAiKeySetData> set(OrganizationAiKeySetParams params,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'organization.ai_key.set',
+      body: params.toJson(),
+      options: options,
+    );
+    return response.decode((json) => OrganizationAiKeySetData.fromJson(
+        json['data'] as Map<String, dynamic>));
+  }
+
+  /// Remove the organization's Anthropic API key
+  ///
+  /// Deletes the stored key. From then on drafts are checked for prohibited claims word for word
+  /// only, and nothing more is billed to the key. Checks already made stay on their drafts.
+  ///
+  /// Operation `organization.ai_key.remove`; audience business; scope `organization:write`;
+  /// destructive.
+  Future<OrganizationAiKeyRemoveData> remove({RequestOptions? options}) async {
+    final response = await _client.execute(
+      'organization.ai_key.remove',
+      options: options,
+    );
+    return response.decode((json) => OrganizationAiKeyRemoveData.fromJson(
+        json['data'] as Map<String, dynamic>));
   }
 }
 
@@ -4541,6 +4598,9 @@ class CreatorPublicationsResource {
 
   final ClickAmbassador _client;
 
+  CreatorPublicationsAdCodeResource get adCode =>
+      CreatorPublicationsAdCodeResource(_client);
+
   /// The creator's submitted publications with their views
   ///
   /// Every clip the creator submitted, newest first: status, the reviewer's note, latest views,
@@ -4598,16 +4658,18 @@ class CreatorPublicationsResource {
   ///
   /// Operation `creator.publications.submit`; audience creator; scope `content:write`; supports dry
   /// run.
-  Future<CreatorPublicationRow> submit(CreatorPublicationsSubmitParams params,
-      {bool dryRun = false, RequestOptions? options}) async {
+  Future<CreatorPublicationsSubmitData> submit(
+      CreatorPublicationsSubmitParams params,
+      {bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'creator.publications.submit',
       body: params.toJson(),
       dryRun: dryRun,
       options: options,
     );
-    return response.decode((json) =>
-        CreatorPublicationRow.fromJson(json['data'] as Map<String, dynamic>));
+    return response.decode((json) => CreatorPublicationsSubmitData.fromJson(
+        json['data'] as Map<String, dynamic>));
   }
 
   /// One of the creator's publications with its view history
@@ -4633,7 +4695,7 @@ class CreatorPublicationsResource {
   /// longer be changed (409); open a dispute instead.
   ///
   /// Operation `creator.publications.update`; audience creator; scope `content:write`.
-  Future<CreatorPublicationRow> update(String id,
+  Future<CreatorPublicationsUpdateData> update(String id,
       {CreatorPublicationsUpdateParams? params,
       RequestOptions? options}) async {
     final response = await _client.execute(
@@ -4642,8 +4704,37 @@ class CreatorPublicationsResource {
       body: params?.toJson(),
       options: options,
     );
-    return response.decode((json) =>
-        CreatorPublicationRow.fromJson(json['data'] as Map<String, dynamic>));
+    return response.decode((json) => CreatorPublicationsUpdateData.fromJson(
+        json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `creator.publications.ad_code.*`
+class CreatorPublicationsAdCodeResource {
+  const CreatorPublicationsAdCodeResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// Give the brand the ad code of a clip, or withdraw it
+  ///
+  /// In a campaign whose rights include paid ads (`rights.paidAds` on the publication), the brand
+  /// needs the creator's authorization to run each clip as an ad: on TikTok the Spark Ads code (the
+  /// clip's Ad settings, Generate code), on Instagram and Facebook the partnership ad code. Send it
+  /// as `code`; send null to withdraw it. The brand reads it on the publication. Refused (422)
+  /// where the campaign does not run ads. Moves no money.
+  ///
+  /// Operation `creator.publications.ad_code.set`; audience creator; scope `content:write`.
+  Future<CreatorPublicationsAdCodeSetData> set(
+      String id, CreatorPublicationsAdCodeSetParams params,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'creator.publications.ad_code.set',
+      path: {'id': id},
+      body: params.toJson(),
+      options: options,
+    );
+    return response.decode((json) => CreatorPublicationsAdCodeSetData.fromJson(
+        json['data'] as Map<String, dynamic>));
   }
 }
 

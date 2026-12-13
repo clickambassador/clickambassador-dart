@@ -7,7 +7,7 @@ const String apiVersion = '1.0.0';
 
 /// SHA-256 of that document (openapi/openapi.json in the repository).
 const String apiDocumentSha256 =
-    '7dd97ae29ab70c3cfced2f9290c2f6a45853f9d2991b9044bba1bbd5c74d4c6b';
+    'c218dd6848e4498c4dcd703e7cd4651a9f3b0978cae3fc97aeb79045766324d6';
 
 /// Every operation of the API document, by id, in document order.
 const Map<String, OperationInfo> operations = {
@@ -744,6 +744,8 @@ const Map<String, OperationInfo> operations = {
       'campaignId',
       'status',
       'platform',
+      'creatorId',
+      'angle',
       'minViews',
       'sort'
     ],
@@ -2147,6 +2149,38 @@ const Map<String, OperationInfo> operations = {
     supportsDryRun: false,
     isPublic: false,
   ),
+  'organization.ai_key.set': OperationInfo(
+    id: 'organization.ai_key.set',
+    method: 'PUT',
+    path: '/api/v1/organization/ai-key',
+    audience: 'business',
+    scopes: ['organization:write'],
+    pathParameters: [],
+    queryParameters: [],
+    hasBody: true,
+    mutates: true,
+    idempotent: true,
+    destructive: false,
+    movesMoney: false,
+    supportsDryRun: false,
+    isPublic: false,
+  ),
+  'organization.ai_key.remove': OperationInfo(
+    id: 'organization.ai_key.remove',
+    method: 'DELETE',
+    path: '/api/v1/organization/ai-key',
+    audience: 'business',
+    scopes: ['organization:write'],
+    pathParameters: [],
+    queryParameters: [],
+    hasBody: false,
+    mutates: true,
+    idempotent: true,
+    destructive: true,
+    movesMoney: false,
+    supportsDryRun: false,
+    isPublic: false,
+  ),
   'brands.list': OperationInfo(
     id: 'brands.list',
     method: 'GET',
@@ -2983,6 +3017,22 @@ const Map<String, OperationInfo> operations = {
     id: 'creator.publications.update',
     method: 'PATCH',
     path: '/api/v1/creator/publications/{id}',
+    audience: 'creator',
+    scopes: ['content:write'],
+    pathParameters: ['id'],
+    queryParameters: [],
+    hasBody: true,
+    mutates: true,
+    idempotent: true,
+    destructive: false,
+    movesMoney: false,
+    supportsDryRun: false,
+    isPublic: false,
+  ),
+  'creator.publications.ad_code.set': OperationInfo(
+    id: 'creator.publications.ad_code.set',
+    method: 'PUT',
+    path: '/api/v1/creator/publications/{id}/ad-code',
     audience: 'creator',
     scopes: ['content:write'],
     pathParameters: ['id'],

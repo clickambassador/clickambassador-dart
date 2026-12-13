@@ -275,6 +275,8 @@ void main() {
         campaignId: '3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b',
         status: 'submitted',
         platform: 'tiktok',
+        creatorId: '3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b',
+        angle: 'text',
         minViews: 1,
         sort: 'newest');
     f.verify();
@@ -788,6 +790,17 @@ void main() {
             f.body as Map<String, dynamic>));
     f.verify();
   });
+  test('organization.ai_key.set', () async {
+    final f = Fixture('organization.ai_key.set');
+    await f.client.organization.aiKey.set(
+        OrganizationAiKeySetParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('organization.ai_key.remove', () async {
+    final f = Fixture('organization.ai_key.remove');
+    await f.client.organization.aiKey.remove();
+    f.verify();
+  });
   test('brands.list', () async {
     final f = Fixture('brands.list');
     await f.client.brands.list();
@@ -1095,6 +1108,14 @@ void main() {
     final f = Fixture('creator.publications.update');
     await f.client.creator.publications.update('id-id',
         params: CreatorPublicationsUpdateParams.fromJson(
+            f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('creator.publications.ad_code.set', () async {
+    final f = Fixture('creator.publications.ad_code.set');
+    await f.client.creator.publications.adCode.set(
+        'id-id',
+        CreatorPublicationsAdCodeSetParams.fromJson(
             f.body as Map<String, dynamic>));
     f.verify();
   });
