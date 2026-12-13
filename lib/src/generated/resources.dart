@@ -2190,11 +2190,11 @@ class WebhooksResource {
   ///
   /// From now on every event of the organization's campaigns (or only the `events` listed) is sent
   /// as `POST` to the https address, as JSON `{id, type, data}`. Each request carries
-  /// `Clickambassador-Signature: t=<unix seconds>,v1=<hex>`, where v1 is HMAC-SHA256 of `<t>.<raw
-  /// body>` with the `secret` this call returns once: store it and check every request. Answer 2xx
-  /// within 10 seconds; anything else is retried with growing delays up to 8 times, so the same
-  /// `id` can arrive more than once. The address must be on the public internet. Ten addresses per
-  /// organization.
+  /// `Clickambassador-Signature: t=<unix seconds>,v1=<hex>`, where v1 is HMAC-SHA256 of
+  /// `<t>.<raw body>` with the `secret` this call returns once: store it and check every request.
+  /// Answer 2xx within 10 seconds; anything else is retried with growing delays up to 8 times, so
+  /// the same `id` can arrive more than once. The address must be on the public internet. Ten
+  /// addresses per organization.
   ///
   /// Operation `webhooks.create`; audience business; scope `organization:write`.
   Future<WebhookWithSecret> create(WebhooksCreateParams params,
@@ -3412,10 +3412,11 @@ class SocialAccountsVerificationResource {
 
   /// Check the bio for the verification code
   ///
-  /// Reads the account's public profile on the platform and looks for the issued code. `verified:
-  /// true` proves ownership and replaces a self-reported follower count with the platform's own;
-  /// `false` means the code is not in the bio yet (save the bio, wait a minute, retry). Answers 501
-  /// when the platform cannot be read: the code stays for an administrator to review.
+  /// Reads the account's public profile on the platform and looks for the issued code.
+  /// `verified: true` proves ownership and replaces a self-reported follower count with the
+  /// platform's own; `false` means the code is not in the bio yet (save the bio, wait a minute,
+  /// retry). Answers 501 when the platform cannot be read: the code stays for an administrator to
+  /// review.
   ///
   /// Operation `social_accounts.verification.check`; audience creator; scope `profile:write`.
   Future<SocialAccountsVerificationCheckData> check(String id,
