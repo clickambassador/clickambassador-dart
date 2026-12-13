@@ -276,6 +276,8 @@ class AccountOrganization {
       this.country,
       this.contactEmail,
       this.platformFeeBps,
+      required this.creditLimitCents,
+      required this.sandbox,
       this.verifiedAt,
       this.suspendedAt,
       required this.createdAt,
@@ -306,6 +308,8 @@ class AccountOrganization {
         platformFeeBps: json['platformFeeBps'] == null
             ? null
             : (json['platformFeeBps'] as num).toInt(),
+        creditLimitCents: (json['creditLimitCents'] as num).toInt(),
+        sandbox: json['sandbox'] as bool,
         verifiedAt: json['verifiedAt'] == null
             ? null
             : DateTime.parse(json['verifiedAt'] as String),
@@ -347,6 +351,10 @@ class AccountOrganization {
 
   final int? platformFeeBps;
 
+  final int creditLimitCents;
+
+  final bool sandbox;
+
   final DateTime? verifiedAt;
 
   final DateTime? suspendedAt;
@@ -373,6 +381,8 @@ class AccountOrganization {
         if (country != null) 'country': country,
         if (contactEmail != null) 'contactEmail': contactEmail,
         if (platformFeeBps != null) 'platformFeeBps': platformFeeBps,
+        'creditLimitCents': creditLimitCents,
+        'sandbox': sandbox,
         if (verifiedAt != null)
           'verifiedAt': verifiedAt!.toUtc().toIso8601String(),
         if (suspendedAt != null)
@@ -607,6 +617,7 @@ class Campaign {
       required this.name,
       this.description,
       required this.status,
+      required this.sandbox,
       required this.accessMode,
       this.startsAt,
       this.endsAt,
@@ -634,6 +645,7 @@ class Campaign {
         description:
             json['description'] == null ? null : json['description'] as String,
         status: json['status'] as String,
+        sandbox: json['sandbox'] as bool,
         accessMode: json['accessMode'] as String,
         startsAt: json['startsAt'] == null
             ? null
@@ -685,6 +697,8 @@ class Campaign {
   /// `completed`, `cancelled`, `archived`.
   final String status;
 
+  final bool sandbox;
+
   /// One of: `public`, `application`, `invite_only`.
   final String accessMode;
 
@@ -730,6 +744,7 @@ class Campaign {
         'name': name,
         if (description != null) 'description': description,
         'status': status,
+        'sandbox': sandbox,
         'accessMode': accessMode,
         if (startsAt != null) 'startsAt': startsAt!.toUtc().toIso8601String(),
         if (endsAt != null) 'endsAt': endsAt!.toUtc().toIso8601String(),
@@ -1232,6 +1247,8 @@ class Invitation {
       this.creatorId,
       this.email,
       this.message,
+      required this.followUpDays,
+      required this.followUpsSent,
       required this.status,
       this.expiresAt,
       this.createdBy,
@@ -1245,6 +1262,10 @@ class Invitation {
             json['creatorId'] == null ? null : json['creatorId'] as String,
         email: json['email'] == null ? null : json['email'] as String,
         message: json['message'] == null ? null : json['message'] as String,
+        followUpDays: (json['followUpDays'] as List<dynamic>)
+            .map((e0) => (e0 as num).toInt())
+            .toList(),
+        followUpsSent: (json['followUpsSent'] as num).toInt(),
         status: json['status'] as String,
         expiresAt: json['expiresAt'] == null
             ? null
@@ -1266,6 +1287,10 @@ class Invitation {
 
   final String? message;
 
+  final List<int> followUpDays;
+
+  final int followUpsSent;
+
   /// One of: `pending`, `accepted`, `revoked`, `expired`.
   final String status;
 
@@ -1282,6 +1307,8 @@ class Invitation {
         if (creatorId != null) 'creatorId': creatorId,
         if (email != null) 'email': email,
         if (message != null) 'message': message,
+        'followUpDays': followUpDays,
+        'followUpsSent': followUpsSent,
         'status': status,
         if (expiresAt != null)
           'expiresAt': expiresAt!.toUtc().toIso8601String(),
@@ -1301,6 +1328,7 @@ class ContentDraft {
       required this.rounds,
       required this.checks,
       this.publicationId,
+      this.postMatch,
       required this.submittedAt,
       this.decidedAt,
       required this.createdAt,
@@ -1326,6 +1354,10 @@ class ContentDraft {
         publicationId: json['publicationId'] == null
             ? null
             : json['publicationId'] as String,
+        postMatch: json['postMatch'] == null
+            ? null
+            : ContentDraftPostMatch.fromJson(
+                json['postMatch'] as Map<String, dynamic>),
         submittedAt: DateTime.parse(json['submittedAt'] as String),
         decidedAt: json['decidedAt'] == null
             ? null
@@ -1354,11 +1386,16 @@ class ContentDraft {
   /// one
   final List<ContentDraftRoundsItem> rounds;
 
-  /// The current caption and hashtags against the brief: mentions, hashtags, disclosure, prohibited
-  /// claims
+  /// The current version against the brief: mentions, hashtags, disclosure, prohibited claims (word
+  /// for word, and by meaning where a reader is configured), length and frame
   final List<ContentDraftChecksItem> checks;
 
   final String? publicationId;
+
+  /// The published post compared with this draft (hashtags, length), where the platform lets the
+  /// post be read; null until then. Not ok: the publication waits for a reviewer and earns nothing
+  /// meanwhile
+  final ContentDraftPostMatch? postMatch;
 
   final DateTime submittedAt;
 
@@ -1382,6 +1419,7 @@ class ContentDraft {
         'rounds': rounds.map((e0) => e0.toJson()).toList(),
         'checks': checks.map((e0) => e0.toJson()).toList(),
         if (publicationId != null) 'publicationId': publicationId,
+        if (postMatch != null) 'postMatch': postMatch!.toJson(),
         'submittedAt': submittedAt.toUtc().toIso8601String(),
         if (decidedAt != null)
           'decidedAt': decidedAt!.toUtc().toIso8601String(),
@@ -1400,6 +1438,9 @@ class ContentDraftRoundsItem {
       required this.hashtags,
       this.note,
       required this.submittedAt,
+      this.durationSeconds,
+      this.width,
+      this.height,
       this.decision,
       this.feedback,
       this.comments,
@@ -1416,6 +1457,11 @@ class ContentDraftRoundsItem {
             .toList(),
         note: json['note'] == null ? null : json['note'] as String,
         submittedAt: DateTime.parse(json['submittedAt'] as String),
+        durationSeconds: json['durationSeconds'] == null
+            ? null
+            : (json['durationSeconds'] as num).toDouble(),
+        width: json['width'] == null ? null : (json['width'] as num).toInt(),
+        height: json['height'] == null ? null : (json['height'] as num).toInt(),
         decision: json['decision'] == null ? null : json['decision'] as String,
         feedback: json['feedback'] == null ? null : json['feedback'] as String,
         comments: json['comments'] == null
@@ -1442,6 +1488,13 @@ class ContentDraftRoundsItem {
 
   final DateTime submittedAt;
 
+  /// Length of the video, as the upload stated it
+  final double? durationSeconds;
+
+  final int? width;
+
+  final int? height;
+
   /// One of: `approve`, `request_changes`, `reject`.
   final String? decision;
 
@@ -1461,6 +1514,9 @@ class ContentDraftRoundsItem {
         'hashtags': hashtags,
         if (note != null) 'note': note,
         'submittedAt': submittedAt.toUtc().toIso8601String(),
+        if (durationSeconds != null) 'durationSeconds': durationSeconds,
+        if (width != null) 'width': width,
+        if (height != null) 'height': height,
         if (decision != null) 'decision': decision,
         if (feedback != null) 'feedback': feedback,
         if (comments != null)
@@ -1514,6 +1570,32 @@ class ContentDraftChecksItem {
       };
 }
 
+class ContentDraftPostMatch {
+  const ContentDraftPostMatch(
+      {required this.checkedAt, required this.ok, required this.problems});
+
+  factory ContentDraftPostMatch.fromJson(Map<String, dynamic> json) =>
+      ContentDraftPostMatch(
+        checkedAt: DateTime.parse(json['checkedAt'] as String),
+        ok: json['ok'] as bool,
+        problems: (json['problems'] as List<dynamic>)
+            .map((e0) => e0 as String)
+            .toList(),
+      );
+
+  final DateTime checkedAt;
+
+  final bool ok;
+
+  final List<String> problems;
+
+  Map<String, dynamic> toJson() => {
+        'checkedAt': checkedAt.toUtc().toIso8601String(),
+        'ok': ok,
+        'problems': problems,
+      };
+}
+
 class PublicationWithCreator {
   const PublicationWithCreator(
       {required this.id,
@@ -1536,7 +1618,8 @@ class PublicationWithCreator {
       this.syncError,
       required this.creatorName,
       required this.creatorUsername,
-      this.accountHandle});
+      this.accountHandle,
+      this.campaignName});
 
   factory PublicationWithCreator.fromJson(Map<String, dynamic> json) =>
       PublicationWithCreator(
@@ -1573,6 +1656,9 @@ class PublicationWithCreator {
         accountHandle: json['accountHandle'] == null
             ? null
             : json['accountHandle'] as String,
+        campaignName: json['campaignName'] == null
+            ? null
+            : json['campaignName'] as String,
       );
 
   final String id;
@@ -1620,6 +1706,9 @@ class PublicationWithCreator {
 
   final String? accountHandle;
 
+  /// In the library listing
+  final String? campaignName;
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'participationId': participationId,
@@ -1644,6 +1733,7 @@ class PublicationWithCreator {
         'creatorName': creatorName,
         'creatorUsername': creatorUsername,
         if (accountHandle != null) 'accountHandle': accountHandle,
+        if (campaignName != null) 'campaignName': campaignName,
       };
 }
 
@@ -2482,6 +2572,165 @@ class CampaignBudget {
       };
 }
 
+class Invoices {
+  const Invoices({required this.credit, required this.invoices});
+
+  factory Invoices.fromJson(Map<String, dynamic> json) => Invoices(
+        credit: InvoicesCredit.fromJson(json['credit'] as Map<String, dynamic>),
+        invoices: (json['invoices'] as List<dynamic>)
+            .map((e0) => Invoice.fromJson(e0 as Map<String, dynamic>))
+            .toList(),
+      );
+
+  final InvoicesCredit credit;
+
+  final List<Invoice> invoices;
+
+  Map<String, dynamic> toJson() => {
+        'credit': credit.toJson(),
+        'invoices': invoices.map((e0) => e0.toJson()).toList(),
+      };
+}
+
+class InvoicesCredit {
+  const InvoicesCredit(
+      {required this.limitCents,
+      required this.usedCents,
+      required this.availableCents,
+      required this.overdue});
+
+  factory InvoicesCredit.fromJson(Map<String, dynamic> json) => InvoicesCredit(
+        limitCents: (json['limitCents'] as num).toInt(),
+        usedCents: (json['usedCents'] as num).toInt(),
+        availableCents: (json['availableCents'] as num).toInt(),
+        overdue: json['overdue'] as bool,
+      );
+
+  /// Integer cents
+  final int limitCents;
+
+  /// Integer cents
+  final int usedCents;
+
+  /// Integer cents
+  final int availableCents;
+
+  final bool overdue;
+
+  Map<String, dynamic> toJson() => {
+        'limitCents': limitCents,
+        'usedCents': usedCents,
+        'availableCents': availableCents,
+        'overdue': overdue,
+      };
+}
+
+class Invoice {
+  const Invoice(
+      {required this.id,
+      required this.orgId,
+      required this.period,
+      required this.amountCents,
+      required this.currency,
+      required this.lines,
+      required this.status,
+      required this.provider,
+      this.externalId,
+      this.payUrl,
+      required this.dueAt,
+      this.paidAt,
+      required this.createdAt});
+
+  factory Invoice.fromJson(Map<String, dynamic> json) => Invoice(
+        id: json['id'] as String,
+        orgId: json['orgId'] as String,
+        period: json['period'] as String,
+        amountCents: (json['amountCents'] as num).toInt(),
+        currency: json['currency'] as String,
+        lines: (json['lines'] as List<dynamic>)
+            .map((e0) => InvoiceLinesItem.fromJson(e0 as Map<String, dynamic>))
+            .toList(),
+        status: json['status'] as String,
+        provider: json['provider'] as String,
+        externalId:
+            json['externalId'] == null ? null : json['externalId'] as String,
+        payUrl: json['payUrl'] == null ? null : json['payUrl'] as String,
+        dueAt: DateTime.parse(json['dueAt'] as String),
+        paidAt: json['paidAt'] == null
+            ? null
+            : DateTime.parse(json['paidAt'] as String),
+        createdAt: DateTime.parse(json['createdAt'] as String),
+      );
+
+  final String id;
+
+  final String orgId;
+
+  final String period;
+
+  final int amountCents;
+
+  final String currency;
+
+  final List<InvoiceLinesItem> lines;
+
+  /// One of: `open`, `paid`, `void`.
+  final String status;
+
+  final String provider;
+
+  final String? externalId;
+
+  final String? payUrl;
+
+  final DateTime dueAt;
+
+  final DateTime? paidAt;
+
+  final DateTime createdAt;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'orgId': orgId,
+        'period': period,
+        'amountCents': amountCents,
+        'currency': currency,
+        'lines': lines.map((e0) => e0.toJson()).toList(),
+        'status': status,
+        'provider': provider,
+        if (externalId != null) 'externalId': externalId,
+        if (payUrl != null) 'payUrl': payUrl,
+        'dueAt': dueAt.toUtc().toIso8601String(),
+        if (paidAt != null) 'paidAt': paidAt!.toUtc().toIso8601String(),
+        'createdAt': createdAt.toUtc().toIso8601String(),
+      };
+}
+
+class InvoiceLinesItem {
+  const InvoiceLinesItem(
+      {required this.campaignId, required this.name, required this.cents});
+
+  factory InvoiceLinesItem.fromJson(Map<String, dynamic> json) =>
+      InvoiceLinesItem(
+        campaignId: json['campaignId'] as String,
+        name: json['name'] as String,
+        cents: (json['cents'] as num).toInt(),
+      );
+
+  final String campaignId;
+
+  final String name;
+
+  /// Negative when reversed earnings are credited back
+  final int cents;
+
+  Map<String, dynamic> toJson() => {
+        'campaignId': campaignId,
+        'name': name,
+        'cents': cents,
+      };
+}
+
 class Dispute {
   const Dispute(
       {required this.id,
@@ -2983,6 +3232,7 @@ class CreatorSearchResult {
       required this.languages,
       required this.categories,
       required this.creatorTypes,
+      this.audience,
       required this.socialAccounts,
       required this.verifiedViews,
       this.pipelineStatus});
@@ -3004,6 +3254,10 @@ class CreatorSearchResult {
         creatorTypes: (json['creatorTypes'] as List<dynamic>)
             .map((e0) => e0 as String)
             .toList(),
+        audience: json['audience'] == null
+            ? null
+            : CreatorSearchResultAudience.fromJson(
+                json['audience'] as Map<String, dynamic>),
         socialAccounts: (json['socialAccounts'] as List<dynamic>)
             .map((e0) => SocialAccount.fromJson(e0 as Map<String, dynamic>))
             .toList(),
@@ -3029,6 +3283,10 @@ class CreatorSearchResult {
 
   final List<String> creatorTypes;
 
+  /// Who watches, as the creator states it from their own platform analytics. Self-reported: Click
+  /// Ambassador has not checked it
+  final CreatorSearchResultAudience? audience;
+
   final List<SocialAccount> socialAccounts;
 
   final int verifiedViews;
@@ -3046,9 +3304,41 @@ class CreatorSearchResult {
         'languages': languages,
         'categories': categories,
         'creatorTypes': creatorTypes,
+        if (audience != null) 'audience': audience!.toJson(),
         'socialAccounts': socialAccounts.map((e0) => e0.toJson()).toList(),
         'verifiedViews': verifiedViews,
         if (pipelineStatus != null) 'pipelineStatus': pipelineStatus,
+      };
+}
+
+class CreatorSearchResultAudience {
+  const CreatorSearchResultAudience(
+      {this.countries, this.ageGroup, this.femalePercent});
+
+  factory CreatorSearchResultAudience.fromJson(Map<String, dynamic> json) =>
+      CreatorSearchResultAudience(
+        countries: json['countries'] == null
+            ? null
+            : (json['countries'] as Map<String, dynamic>)
+                .map((k, v0) => MapEntry(k, (v0 as num).toInt())),
+        ageGroup: json['ageGroup'] == null ? null : json['ageGroup'] as String,
+        femalePercent: json['femalePercent'] == null
+            ? null
+            : (json['femalePercent'] as num).toInt(),
+      );
+
+  /// Percent of the audience per country, five at most
+  final Map<String, int>? countries;
+
+  /// The largest age group One of: `13-17`, `18-24`, `25-34`, `35-44`, `45+`.
+  final String? ageGroup;
+
+  final int? femalePercent;
+
+  Map<String, dynamic> toJson() => {
+        if (countries != null) 'countries': countries,
+        if (ageGroup != null) 'ageGroup': ageGroup,
+        if (femalePercent != null) 'femalePercent': femalePercent,
       };
 }
 
@@ -4076,6 +4366,9 @@ class WebhookWithSecret {
       required this.orgId,
       required this.url,
       required this.events,
+      required this.failures,
+      this.disabledAt,
+      this.disabledReason,
       required this.createdAt,
       required this.secret});
 
@@ -4087,6 +4380,13 @@ class WebhookWithSecret {
         events: (json['events'] as List<dynamic>)
             .map((e0) => e0 as String)
             .toList(),
+        failures: (json['failures'] as num).toInt(),
+        disabledAt: json['disabledAt'] == null
+            ? null
+            : DateTime.parse(json['disabledAt'] as String),
+        disabledReason: json['disabledReason'] == null
+            ? null
+            : json['disabledReason'] as String,
         createdAt: DateTime.parse(json['createdAt'] as String),
         secret: json['secret'] as String,
       );
@@ -4099,6 +4399,13 @@ class WebhookWithSecret {
 
   final List<String> events;
 
+  /// Failed attempts in a row; 25 pause the address
+  final int failures;
+
+  final DateTime? disabledAt;
+
+  final String? disabledReason;
+
   final DateTime createdAt;
 
   /// Signs every delivery. Shown only here
@@ -4109,8 +4416,149 @@ class WebhookWithSecret {
         'orgId': orgId,
         'url': url,
         'events': events,
+        'failures': failures,
+        if (disabledAt != null)
+          'disabledAt': disabledAt!.toUtc().toIso8601String(),
+        if (disabledReason != null) 'disabledReason': disabledReason,
         'createdAt': createdAt.toUtc().toIso8601String(),
         'secret': secret,
+      };
+}
+
+class WebhookDelivery {
+  const WebhookDelivery(
+      {required this.id,
+      required this.endpointId,
+      required this.eventId,
+      required this.eventType,
+      required this.attempts,
+      this.status,
+      this.error,
+      this.deliveredAt,
+      required this.createdAt});
+
+  factory WebhookDelivery.fromJson(Map<String, dynamic> json) =>
+      WebhookDelivery(
+        id: json['id'] as String,
+        endpointId: json['endpointId'] as String,
+        eventId: json['eventId'] as String,
+        eventType: json['eventType'] as String,
+        attempts: (json['attempts'] as num).toInt(),
+        status: json['status'] == null ? null : (json['status'] as num).toInt(),
+        error: json['error'] == null ? null : json['error'] as String,
+        deliveredAt: json['deliveredAt'] == null
+            ? null
+            : DateTime.parse(json['deliveredAt'] as String),
+        createdAt: DateTime.parse(json['createdAt'] as String),
+      );
+
+  final String id;
+
+  final String endpointId;
+
+  final String eventId;
+
+  final String eventType;
+
+  final int attempts;
+
+  final int? status;
+
+  final String? error;
+
+  final DateTime? deliveredAt;
+
+  final DateTime createdAt;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'endpointId': endpointId,
+        'eventId': eventId,
+        'eventType': eventType,
+        'attempts': attempts,
+        if (status != null) 'status': status,
+        if (error != null) 'error': error,
+        if (deliveredAt != null)
+          'deliveredAt': deliveredAt!.toUtc().toIso8601String(),
+        'createdAt': createdAt.toUtc().toIso8601String(),
+      };
+}
+
+class TestCreator {
+  const TestCreator(
+      {required this.id,
+      required this.username,
+      required this.displayName,
+      this.country,
+      required this.createdAt,
+      required this.accounts});
+
+  factory TestCreator.fromJson(Map<String, dynamic> json) => TestCreator(
+        id: json['id'] as String,
+        username: json['username'] as String,
+        displayName: json['displayName'] as String,
+        country: json['country'] == null ? null : json['country'] as String,
+        createdAt: DateTime.parse(json['createdAt'] as String),
+        accounts: (json['accounts'] as List<dynamic>)
+            .map((e0) =>
+                TestCreatorAccountsItem.fromJson(e0 as Map<String, dynamic>))
+            .toList(),
+      );
+
+  final String id;
+
+  final String username;
+
+  final String displayName;
+
+  final String? country;
+
+  final DateTime createdAt;
+
+  final List<TestCreatorAccountsItem> accounts;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'username': username,
+        'displayName': displayName,
+        if (country != null) 'country': country,
+        'createdAt': createdAt.toUtc().toIso8601String(),
+        'accounts': accounts.map((e0) => e0.toJson()).toList(),
+      };
+}
+
+class TestCreatorAccountsItem {
+  const TestCreatorAccountsItem(
+      {required this.id,
+      required this.platform,
+      required this.handle,
+      this.followers});
+
+  factory TestCreatorAccountsItem.fromJson(Map<String, dynamic> json) =>
+      TestCreatorAccountsItem(
+        id: json['id'] as String,
+        platform: json['platform'] as String,
+        handle: json['handle'] as String,
+        followers: json['followers'] == null
+            ? null
+            : (json['followers'] as num).toInt(),
+      );
+
+  /// The socialAccountId of this creator on the platform
+  final String id;
+
+  /// One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.
+  final String platform;
+
+  final String handle;
+
+  final int? followers;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'platform': platform,
+        'handle': handle,
+        if (followers != null) 'followers': followers,
       };
 }
 
@@ -5464,6 +5912,8 @@ class Organization {
       this.country,
       this.contactEmail,
       this.platformFeeBps,
+      required this.creditLimitCents,
+      required this.sandbox,
       this.verifiedAt,
       this.suspendedAt,
       required this.createdAt,
@@ -5498,6 +5948,8 @@ class Organization {
         platformFeeBps: json['platformFeeBps'] == null
             ? null
             : (json['platformFeeBps'] as num).toInt(),
+        creditLimitCents: (json['creditLimitCents'] as num).toInt(),
+        sandbox: json['sandbox'] as bool,
         verifiedAt: json['verifiedAt'] == null
             ? null
             : DateTime.parse(json['verifiedAt'] as String),
@@ -5545,6 +5997,10 @@ class Organization {
 
   final int? platformFeeBps;
 
+  final int creditLimitCents;
+
+  final bool sandbox;
+
   final DateTime? verifiedAt;
 
   final DateTime? suspendedAt;
@@ -5575,6 +6031,8 @@ class Organization {
         if (country != null) 'country': country,
         if (contactEmail != null) 'contactEmail': contactEmail,
         if (platformFeeBps != null) 'platformFeeBps': platformFeeBps,
+        'creditLimitCents': creditLimitCents,
+        'sandbox': sandbox,
         if (verifiedAt != null)
           'verifiedAt': verifiedAt!.toUtc().toIso8601String(),
         if (suspendedAt != null)
@@ -5779,6 +6237,7 @@ class CreatorProfile {
       required this.preferredPlatforms,
       required this.creatorTypes,
       this.audienceNotes,
+      this.audience,
       required this.availability,
       required this.links,
       required this.sections,
@@ -5815,6 +6274,10 @@ class CreatorProfile {
         audienceNotes: json['audienceNotes'] == null
             ? null
             : json['audienceNotes'] as String,
+        audience: json['audience'] == null
+            ? null
+            : CreatorProfileAudience.fromJson(
+                json['audience'] as Map<String, dynamic>),
         availability: json['availability'] as String,
         links: (json['links'] as List<dynamic>)
             .map((e0) =>
@@ -5866,6 +6329,10 @@ class CreatorProfile {
 
   final String? audienceNotes;
 
+  /// Who watches, as the creator states it from their own platform analytics. Self-reported: Click
+  /// Ambassador has not checked it
+  final CreatorProfileAudience? audience;
+
   /// One of: `open`, `limited`, `unavailable`.
   final String availability;
 
@@ -5903,6 +6370,7 @@ class CreatorProfile {
         'preferredPlatforms': preferredPlatforms,
         'creatorTypes': creatorTypes,
         if (audienceNotes != null) 'audienceNotes': audienceNotes,
+        if (audience != null) 'audience': audience!.toJson(),
         'availability': availability,
         'links': links.map((e0) => e0.toJson()).toList(),
         'sections': sections.toJson(),
@@ -5913,6 +6381,37 @@ class CreatorProfile {
           'suspendedAt': suspendedAt!.toUtc().toIso8601String(),
         'createdAt': createdAt.toUtc().toIso8601String(),
         'socialAccounts': socialAccounts.map((e0) => e0.toJson()).toList(),
+      };
+}
+
+class CreatorProfileAudience {
+  const CreatorProfileAudience(
+      {this.countries, this.ageGroup, this.femalePercent});
+
+  factory CreatorProfileAudience.fromJson(Map<String, dynamic> json) =>
+      CreatorProfileAudience(
+        countries: json['countries'] == null
+            ? null
+            : (json['countries'] as Map<String, dynamic>)
+                .map((k, v0) => MapEntry(k, (v0 as num).toInt())),
+        ageGroup: json['ageGroup'] == null ? null : json['ageGroup'] as String,
+        femalePercent: json['femalePercent'] == null
+            ? null
+            : (json['femalePercent'] as num).toInt(),
+      );
+
+  /// Percent of the audience per country, five at most
+  final Map<String, int>? countries;
+
+  /// The largest age group One of: `13-17`, `18-24`, `25-34`, `35-44`, `45+`.
+  final String? ageGroup;
+
+  final int? femalePercent;
+
+  Map<String, dynamic> toJson() => {
+        if (countries != null) 'countries': countries,
+        if (ageGroup != null) 'ageGroup': ageGroup,
+        if (femalePercent != null) 'femalePercent': femalePercent,
       };
 }
 
@@ -7397,6 +7896,9 @@ class CreatorCampaignOfferBrief {
       required this.prohibitedClaims,
       required this.angles,
       this.lengthGuidance,
+      this.minSeconds,
+      this.maxSeconds,
+      this.aspectRatio,
       this.editingRequirements,
       required this.platformNotes,
       this.disclosure,
@@ -7423,6 +7925,14 @@ class CreatorCampaignOfferBrief {
         lengthGuidance: json['lengthGuidance'] == null
             ? null
             : json['lengthGuidance'] as String,
+        minSeconds: json['minSeconds'] == null
+            ? null
+            : (json['minSeconds'] as num).toInt(),
+        maxSeconds: json['maxSeconds'] == null
+            ? null
+            : (json['maxSeconds'] as num).toInt(),
+        aspectRatio:
+            json['aspectRatio'] == null ? null : json['aspectRatio'] as String,
         editingRequirements: json['editingRequirements'] == null
             ? null
             : json['editingRequirements'] as String,
@@ -7459,6 +7969,16 @@ class CreatorCampaignOfferBrief {
   /// How long a clip should be, like 15 to 45 seconds
   final String? lengthGuidance;
 
+  /// Shortest clip accepted, in seconds; drafts are checked against it
+  final int? minSeconds;
+
+  /// Longest clip accepted, in seconds; drafts are checked against it
+  final int? maxSeconds;
+
+  /// The frame a clip must have; drafts are checked against it One of: `9:16`, `16:9`, `1:1`,
+  /// `4:5`.
+  final String? aspectRatio;
+
   /// Captions, format, watermark and similar rules
   final String? editingRequirements;
 
@@ -7482,6 +8002,9 @@ class CreatorCampaignOfferBrief {
         'prohibitedClaims': prohibitedClaims,
         'angles': angles,
         if (lengthGuidance != null) 'lengthGuidance': lengthGuidance,
+        if (minSeconds != null) 'minSeconds': minSeconds,
+        if (maxSeconds != null) 'maxSeconds': maxSeconds,
+        if (aspectRatio != null) 'aspectRatio': aspectRatio,
         if (editingRequirements != null)
           'editingRequirements': editingRequirements,
         'platformNotes': platformNotes,
@@ -7867,6 +8390,9 @@ class CreatorInvitationPreviewCampaignBrief {
       required this.prohibitedClaims,
       required this.angles,
       this.lengthGuidance,
+      this.minSeconds,
+      this.maxSeconds,
+      this.aspectRatio,
       this.editingRequirements,
       required this.platformNotes,
       this.disclosure,
@@ -7894,6 +8420,14 @@ class CreatorInvitationPreviewCampaignBrief {
         lengthGuidance: json['lengthGuidance'] == null
             ? null
             : json['lengthGuidance'] as String,
+        minSeconds: json['minSeconds'] == null
+            ? null
+            : (json['minSeconds'] as num).toInt(),
+        maxSeconds: json['maxSeconds'] == null
+            ? null
+            : (json['maxSeconds'] as num).toInt(),
+        aspectRatio:
+            json['aspectRatio'] == null ? null : json['aspectRatio'] as String,
         editingRequirements: json['editingRequirements'] == null
             ? null
             : json['editingRequirements'] as String,
@@ -7930,6 +8464,16 @@ class CreatorInvitationPreviewCampaignBrief {
   /// How long a clip should be, like 15 to 45 seconds
   final String? lengthGuidance;
 
+  /// Shortest clip accepted, in seconds; drafts are checked against it
+  final int? minSeconds;
+
+  /// Longest clip accepted, in seconds; drafts are checked against it
+  final int? maxSeconds;
+
+  /// The frame a clip must have; drafts are checked against it One of: `9:16`, `16:9`, `1:1`,
+  /// `4:5`.
+  final String? aspectRatio;
+
   /// Captions, format, watermark and similar rules
   final String? editingRequirements;
 
@@ -7953,6 +8497,9 @@ class CreatorInvitationPreviewCampaignBrief {
         'prohibitedClaims': prohibitedClaims,
         'angles': angles,
         if (lengthGuidance != null) 'lengthGuidance': lengthGuidance,
+        if (minSeconds != null) 'minSeconds': minSeconds,
+        if (maxSeconds != null) 'maxSeconds': maxSeconds,
+        if (aspectRatio != null) 'aspectRatio': aspectRatio,
         if (editingRequirements != null)
           'editingRequirements': editingRequirements,
         'platformNotes': platformNotes,
@@ -8363,6 +8910,7 @@ class CreatorDraft {
       required this.rounds,
       required this.checks,
       this.publicationId,
+      this.postMatch,
       required this.submittedAt,
       this.decidedAt,
       required this.createdAt,
@@ -8388,6 +8936,10 @@ class CreatorDraft {
         publicationId: json['publicationId'] == null
             ? null
             : json['publicationId'] as String,
+        postMatch: json['postMatch'] == null
+            ? null
+            : CreatorDraftPostMatch.fromJson(
+                json['postMatch'] as Map<String, dynamic>),
         submittedAt: DateTime.parse(json['submittedAt'] as String),
         decidedAt: json['decidedAt'] == null
             ? null
@@ -8415,11 +8967,15 @@ class CreatorDraft {
   /// Every version sent with the answer it got, oldest first; the last is the current one
   final List<CreatorDraftRoundsItem> rounds;
 
-  /// The current caption and hashtags against the brief; fix what is not ok before the reviewer has
-  /// to ask
+  /// The current version against the brief; fix what is not ok before the reviewer has to ask
   final List<CreatorDraftChecksItem> checks;
 
   final String? publicationId;
+
+  /// The published post compared with this draft (hashtags, length), where the platform lets the
+  /// post be read; null until then. Not ok: the publication waits for a reviewer and earns nothing
+  /// meanwhile
+  final CreatorDraftPostMatch? postMatch;
 
   final DateTime submittedAt;
 
@@ -8443,6 +8999,7 @@ class CreatorDraft {
         'rounds': rounds.map((e0) => e0.toJson()).toList(),
         'checks': checks.map((e0) => e0.toJson()).toList(),
         if (publicationId != null) 'publicationId': publicationId,
+        if (postMatch != null) 'postMatch': postMatch!.toJson(),
         'submittedAt': submittedAt.toUtc().toIso8601String(),
         if (decidedAt != null)
           'decidedAt': decidedAt!.toUtc().toIso8601String(),
@@ -8461,6 +9018,9 @@ class CreatorDraftRoundsItem {
       required this.hashtags,
       this.note,
       required this.submittedAt,
+      this.durationSeconds,
+      this.width,
+      this.height,
       this.decision,
       this.feedback,
       this.comments,
@@ -8477,6 +9037,11 @@ class CreatorDraftRoundsItem {
             .toList(),
         note: json['note'] == null ? null : json['note'] as String,
         submittedAt: DateTime.parse(json['submittedAt'] as String),
+        durationSeconds: json['durationSeconds'] == null
+            ? null
+            : (json['durationSeconds'] as num).toDouble(),
+        width: json['width'] == null ? null : (json['width'] as num).toInt(),
+        height: json['height'] == null ? null : (json['height'] as num).toInt(),
         decision: json['decision'] == null ? null : json['decision'] as String,
         feedback: json['feedback'] == null ? null : json['feedback'] as String,
         comments: json['comments'] == null
@@ -8503,6 +9068,13 @@ class CreatorDraftRoundsItem {
 
   final DateTime submittedAt;
 
+  /// Length of the video, as the upload stated it
+  final double? durationSeconds;
+
+  final int? width;
+
+  final int? height;
+
   /// One of: `approve`, `request_changes`, `reject`.
   final String? decision;
 
@@ -8523,6 +9095,9 @@ class CreatorDraftRoundsItem {
         'hashtags': hashtags,
         if (note != null) 'note': note,
         'submittedAt': submittedAt.toUtc().toIso8601String(),
+        if (durationSeconds != null) 'durationSeconds': durationSeconds,
+        if (width != null) 'width': width,
+        if (height != null) 'height': height,
         if (decision != null) 'decision': decision,
         if (feedback != null) 'feedback': feedback,
         if (comments != null)
@@ -8573,6 +9148,32 @@ class CreatorDraftChecksItem {
   Map<String, dynamic> toJson() => {
         'rule': rule,
         'ok': ok,
+      };
+}
+
+class CreatorDraftPostMatch {
+  const CreatorDraftPostMatch(
+      {required this.checkedAt, required this.ok, required this.problems});
+
+  factory CreatorDraftPostMatch.fromJson(Map<String, dynamic> json) =>
+      CreatorDraftPostMatch(
+        checkedAt: DateTime.parse(json['checkedAt'] as String),
+        ok: json['ok'] as bool,
+        problems: (json['problems'] as List<dynamic>)
+            .map((e0) => e0 as String)
+            .toList(),
+      );
+
+  final DateTime checkedAt;
+
+  final bool ok;
+
+  final List<String> problems;
+
+  Map<String, dynamic> toJson() => {
+        'checkedAt': checkedAt.toUtc().toIso8601String(),
+        'ok': ok,
+        'problems': problems,
       };
 }
 
@@ -10702,6 +11303,9 @@ class PublicCampaignBrief {
       required this.prohibitedClaims,
       required this.angles,
       this.lengthGuidance,
+      this.minSeconds,
+      this.maxSeconds,
+      this.aspectRatio,
       this.editingRequirements,
       required this.platformNotes,
       this.disclosure,
@@ -10728,6 +11332,14 @@ class PublicCampaignBrief {
         lengthGuidance: json['lengthGuidance'] == null
             ? null
             : json['lengthGuidance'] as String,
+        minSeconds: json['minSeconds'] == null
+            ? null
+            : (json['minSeconds'] as num).toInt(),
+        maxSeconds: json['maxSeconds'] == null
+            ? null
+            : (json['maxSeconds'] as num).toInt(),
+        aspectRatio:
+            json['aspectRatio'] == null ? null : json['aspectRatio'] as String,
         editingRequirements: json['editingRequirements'] == null
             ? null
             : json['editingRequirements'] as String,
@@ -10764,6 +11376,16 @@ class PublicCampaignBrief {
   /// How long a clip should be, like 15 to 45 seconds
   final String? lengthGuidance;
 
+  /// Shortest clip accepted, in seconds; drafts are checked against it
+  final int? minSeconds;
+
+  /// Longest clip accepted, in seconds; drafts are checked against it
+  final int? maxSeconds;
+
+  /// The frame a clip must have; drafts are checked against it One of: `9:16`, `16:9`, `1:1`,
+  /// `4:5`.
+  final String? aspectRatio;
+
   /// Captions, format, watermark and similar rules
   final String? editingRequirements;
 
@@ -10787,6 +11409,9 @@ class PublicCampaignBrief {
         'prohibitedClaims': prohibitedClaims,
         'angles': angles,
         if (lengthGuidance != null) 'lengthGuidance': lengthGuidance,
+        if (minSeconds != null) 'minSeconds': minSeconds,
+        if (maxSeconds != null) 'maxSeconds': maxSeconds,
+        if (aspectRatio != null) 'aspectRatio': aspectRatio,
         if (editingRequirements != null)
           'editingRequirements': editingRequirements,
         'platformNotes': platformNotes,
@@ -11336,6 +11961,7 @@ class PublicCreator {
       this.rating,
       required this.sections,
       this.audienceNotes,
+      this.audience,
       required this.links,
       required this.portfolio,
       required this.packages,
@@ -11378,6 +12004,10 @@ class PublicCreator {
         audienceNotes: json['audienceNotes'] == null
             ? null
             : json['audienceNotes'] as String,
+        audience: json['audience'] == null
+            ? null
+            : PublicCreatorAudience.fromJson(
+                json['audience'] as Map<String, dynamic>),
         links: (json['links'] as List<dynamic>)
             .map((e0) =>
                 PublicCreatorLinksItem.fromJson(e0 as Map<String, dynamic>))
@@ -11435,6 +12065,10 @@ class PublicCreator {
 
   final String? audienceNotes;
 
+  /// Who watches, as the creator states it from their own platform analytics. Self-reported: Click
+  /// Ambassador has not checked it
+  final PublicCreatorAudience? audience;
+
   final List<PublicCreatorLinksItem> links;
 
   final List<PublicCreatorPortfolioItem> portfolio;
@@ -11463,6 +12097,7 @@ class PublicCreator {
         if (rating != null) 'rating': rating!.toJson(),
         'sections': sections,
         if (audienceNotes != null) 'audienceNotes': audienceNotes,
+        if (audience != null) 'audience': audience!.toJson(),
         'links': links.map((e0) => e0.toJson()).toList(),
         'portfolio': portfolio.map((e0) => e0.toJson()).toList(),
         'packages': packages.map((e0) => e0.toJson()).toList(),
@@ -11555,6 +12190,37 @@ class PublicCreatorTrackRecord {
         'verifiedPublications': verifiedPublications,
         'verifiedViews': verifiedViews,
         if (approvalRate != null) 'approvalRate': approvalRate,
+      };
+}
+
+class PublicCreatorAudience {
+  const PublicCreatorAudience(
+      {this.countries, this.ageGroup, this.femalePercent});
+
+  factory PublicCreatorAudience.fromJson(Map<String, dynamic> json) =>
+      PublicCreatorAudience(
+        countries: json['countries'] == null
+            ? null
+            : (json['countries'] as Map<String, dynamic>)
+                .map((k, v0) => MapEntry(k, (v0 as num).toInt())),
+        ageGroup: json['ageGroup'] == null ? null : json['ageGroup'] as String,
+        femalePercent: json['femalePercent'] == null
+            ? null
+            : (json['femalePercent'] as num).toInt(),
+      );
+
+  /// Percent of the audience per country, five at most
+  final Map<String, int>? countries;
+
+  /// The largest age group One of: `13-17`, `18-24`, `25-34`, `35-44`, `45+`.
+  final String? ageGroup;
+
+  final int? femalePercent;
+
+  Map<String, dynamic> toJson() => {
+        if (countries != null) 'countries': countries,
+        if (ageGroup != null) 'ageGroup': ageGroup,
+        if (femalePercent != null) 'femalePercent': femalePercent,
       };
 }
 
@@ -11904,7 +12570,8 @@ class OrganizationsCreateParams {
       this.logoUrl,
       this.country,
       this.contactEmail,
-      this.brandName});
+      this.brandName,
+      this.sandbox});
 
   factory OrganizationsCreateParams.fromJson(Map<String, dynamic> json) =>
       OrganizationsCreateParams(
@@ -11920,6 +12587,7 @@ class OrganizationsCreateParams {
             : json['contactEmail'] as String,
         brandName:
             json['brandName'] == null ? null : json['brandName'] as String,
+        sandbox: json['sandbox'] == null ? null : json['sandbox'] as bool,
       );
 
   final String name;
@@ -11940,6 +12608,11 @@ class OrganizationsCreateParams {
   /// The first brand; the organization's name when absent
   final String? brandName;
 
+  /// Make it a sandbox, for good: it funds campaigns with test money, its campaigns never reach the
+  /// marketplace or real creators, and the sandbox.* operations act for test creators (join, send
+  /// drafts, post clips with any number of views). Nothing in it is ever charged or paid out
+  final bool? sandbox;
+
   Map<String, dynamic> toJson() => {
         'name': name,
         if (website != null) 'website': website,
@@ -11949,6 +12622,7 @@ class OrganizationsCreateParams {
         if (country != null) 'country': country,
         if (contactEmail != null) 'contactEmail': contactEmail,
         if (brandName != null) 'brandName': brandName,
+        if (sandbox != null) 'sandbox': sandbox,
       };
 }
 
@@ -12217,6 +12891,9 @@ class CampaignsCreateParamsBrief {
       this.prohibitedClaims,
       this.angles,
       this.lengthGuidance,
+      this.minSeconds,
+      this.maxSeconds,
+      this.aspectRatio,
       this.editingRequirements,
       this.platformNotes,
       this.disclosure,
@@ -12252,6 +12929,14 @@ class CampaignsCreateParamsBrief {
         lengthGuidance: json['lengthGuidance'] == null
             ? null
             : json['lengthGuidance'] as String,
+        minSeconds: json['minSeconds'] == null
+            ? null
+            : (json['minSeconds'] as num).toInt(),
+        maxSeconds: json['maxSeconds'] == null
+            ? null
+            : (json['maxSeconds'] as num).toInt(),
+        aspectRatio:
+            json['aspectRatio'] == null ? null : json['aspectRatio'] as String,
         editingRequirements: json['editingRequirements'] == null
             ? null
             : json['editingRequirements'] as String,
@@ -12292,6 +12977,16 @@ class CampaignsCreateParamsBrief {
   /// How long a clip should be, like 15 to 45 seconds
   final String? lengthGuidance;
 
+  /// Shortest clip accepted, in seconds; drafts are checked against it
+  final int? minSeconds;
+
+  /// Longest clip accepted, in seconds; drafts are checked against it
+  final int? maxSeconds;
+
+  /// The frame a clip must have; drafts are checked against it One of: `9:16`, `16:9`, `1:1`,
+  /// `4:5`.
+  final String? aspectRatio;
+
   /// Captions, format, watermark and similar rules
   final String? editingRequirements;
 
@@ -12315,6 +13010,9 @@ class CampaignsCreateParamsBrief {
         if (prohibitedClaims != null) 'prohibitedClaims': prohibitedClaims,
         if (angles != null) 'angles': angles,
         if (lengthGuidance != null) 'lengthGuidance': lengthGuidance,
+        if (minSeconds != null) 'minSeconds': minSeconds,
+        if (maxSeconds != null) 'maxSeconds': maxSeconds,
+        if (aspectRatio != null) 'aspectRatio': aspectRatio,
         if (editingRequirements != null)
           'editingRequirements': editingRequirements,
         if (platformNotes != null) 'platformNotes': platformNotes,
@@ -12592,6 +13290,9 @@ class CampaignsUpdateParamsBrief {
       this.prohibitedClaims,
       this.angles,
       this.lengthGuidance,
+      this.minSeconds,
+      this.maxSeconds,
+      this.aspectRatio,
       this.editingRequirements,
       this.platformNotes,
       this.disclosure,
@@ -12627,6 +13328,14 @@ class CampaignsUpdateParamsBrief {
         lengthGuidance: json['lengthGuidance'] == null
             ? null
             : json['lengthGuidance'] as String,
+        minSeconds: json['minSeconds'] == null
+            ? null
+            : (json['minSeconds'] as num).toInt(),
+        maxSeconds: json['maxSeconds'] == null
+            ? null
+            : (json['maxSeconds'] as num).toInt(),
+        aspectRatio:
+            json['aspectRatio'] == null ? null : json['aspectRatio'] as String,
         editingRequirements: json['editingRequirements'] == null
             ? null
             : json['editingRequirements'] as String,
@@ -12667,6 +13376,16 @@ class CampaignsUpdateParamsBrief {
   /// How long a clip should be, like 15 to 45 seconds
   final String? lengthGuidance;
 
+  /// Shortest clip accepted, in seconds; drafts are checked against it
+  final int? minSeconds;
+
+  /// Longest clip accepted, in seconds; drafts are checked against it
+  final int? maxSeconds;
+
+  /// The frame a clip must have; drafts are checked against it One of: `9:16`, `16:9`, `1:1`,
+  /// `4:5`.
+  final String? aspectRatio;
+
   /// Captions, format, watermark and similar rules
   final String? editingRequirements;
 
@@ -12690,6 +13409,9 @@ class CampaignsUpdateParamsBrief {
         if (prohibitedClaims != null) 'prohibitedClaims': prohibitedClaims,
         if (angles != null) 'angles': angles,
         if (lengthGuidance != null) 'lengthGuidance': lengthGuidance,
+        if (minSeconds != null) 'minSeconds': minSeconds,
+        if (maxSeconds != null) 'maxSeconds': maxSeconds,
+        if (aspectRatio != null) 'aspectRatio': aspectRatio,
         if (editingRequirements != null)
           'editingRequirements': editingRequirements,
         if (platformNotes != null) 'platformNotes': platformNotes,
@@ -13074,6 +13796,7 @@ class InvitationsCreateParams {
       {required this.campaignId,
       required this.target,
       this.message,
+      this.followUpDays,
       this.expiresAt});
 
   factory InvitationsCreateParams.fromJson(Map<String, dynamic> json) =>
@@ -13081,6 +13804,11 @@ class InvitationsCreateParams {
         campaignId: json['campaignId'] as String,
         target: json['target'],
         message: json['message'] == null ? null : json['message'] as String,
+        followUpDays: json['followUpDays'] == null
+            ? null
+            : (json['followUpDays'] as List<dynamic>)
+                .map((e0) => (e0 as num).toInt())
+                .toList(),
         expiresAt: json['expiresAt'] == null
             ? null
             : DateTime.parse(json['expiresAt'] as String),
@@ -13088,9 +13816,19 @@ class InvitationsCreateParams {
 
   final String campaignId;
 
+  /// People who are not on the platform yet: each gets an email with their own link Everyone on one
+  /// of the organization's creator lists (creator_lists.list) The active and completed creators of
+  /// another campaign, best first: invite a clipping campaign's top clippers into a referral
+  /// program
   final Object? target;
 
+  /// A personal note in the invitation. {name}, {username}, {campaign} and {brand} are filled in
+  /// for each creator
   final String? message;
+
+  /// Send the invitation again this many days after it was created while it is unanswered, like [3,
+  /// 7]; ascending, three at most
+  final List<int>? followUpDays;
 
   final DateTime? expiresAt;
 
@@ -13098,6 +13836,7 @@ class InvitationsCreateParams {
         'campaignId': campaignId,
         'target': target,
         if (message != null) 'message': message,
+        if (followUpDays != null) 'followUpDays': followUpDays,
         if (expiresAt != null)
           'expiresAt': expiresAt!.toUtc().toIso8601String(),
       };
@@ -13292,6 +14031,113 @@ class DraftsRejectParamsCommentsItem {
       };
 }
 
+class DraftsBulkReviewParams {
+  const DraftsBulkReviewParams(
+      {this.note,
+      this.comments,
+      required this.draftIds,
+      required this.decision});
+
+  factory DraftsBulkReviewParams.fromJson(Map<String, dynamic> json) =>
+      DraftsBulkReviewParams(
+        note: json['note'] == null ? null : json['note'] as String,
+        comments: json['comments'] == null
+            ? null
+            : (json['comments'] as List<dynamic>)
+                .map((e0) => DraftsBulkReviewParamsCommentsItem.fromJson(
+                    e0 as Map<String, dynamic>))
+                .toList(),
+        draftIds: (json['draftIds'] as List<dynamic>)
+            .map((e0) => e0 as String)
+            .toList(),
+        decision: json['decision'] as String,
+      );
+
+  /// What the creator reads
+  final String? note;
+
+  final List<DraftsBulkReviewParamsCommentsItem>? comments;
+
+  final List<String> draftIds;
+
+  /// One of: `approve`, `request_changes`, `reject`.
+  final String decision;
+
+  Map<String, dynamic> toJson() => {
+        if (note != null) 'note': note,
+        if (comments != null)
+          'comments': comments!.map((e0) => e0.toJson()).toList(),
+        'draftIds': draftIds,
+        'decision': decision,
+      };
+}
+
+class DraftsBulkReviewParamsCommentsItem {
+  const DraftsBulkReviewParamsCommentsItem(
+      {this.atSeconds, required this.text});
+
+  factory DraftsBulkReviewParamsCommentsItem.fromJson(
+          Map<String, dynamic> json) =>
+      DraftsBulkReviewParamsCommentsItem(
+        atSeconds: json['atSeconds'] == null
+            ? null
+            : (json['atSeconds'] as num).toDouble(),
+        text: json['text'] as String,
+      );
+
+  /// Where in the video, in seconds
+  final double? atSeconds;
+
+  final String text;
+
+  Map<String, dynamic> toJson() => {
+        if (atSeconds != null) 'atSeconds': atSeconds,
+        'text': text,
+      };
+}
+
+class DraftsBulkReviewData {
+  const DraftsBulkReviewData({required this.results});
+
+  factory DraftsBulkReviewData.fromJson(Map<String, dynamic> json) =>
+      DraftsBulkReviewData(
+        results: (json['results'] as List<dynamic>)
+            .map((e0) => DraftsBulkReviewDataResultsItem.fromJson(
+                e0 as Map<String, dynamic>))
+            .toList(),
+      );
+
+  final List<DraftsBulkReviewDataResultsItem> results;
+
+  Map<String, dynamic> toJson() => {
+        'results': results.map((e0) => e0.toJson()).toList(),
+      };
+}
+
+class DraftsBulkReviewDataResultsItem {
+  const DraftsBulkReviewDataResultsItem(
+      {required this.id, required this.ok, this.error});
+
+  factory DraftsBulkReviewDataResultsItem.fromJson(Map<String, dynamic> json) =>
+      DraftsBulkReviewDataResultsItem(
+        id: json['id'] as String,
+        ok: json['ok'] as bool,
+        error: json['error'] == null ? null : json['error'] as String,
+      );
+
+  final String id;
+
+  final bool ok;
+
+  final String? error;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'ok': ok,
+        if (error != null) 'error': error,
+      };
+}
+
 class PublicationsReviewParams {
   const PublicationsReviewParams({required this.decision, this.note});
 
@@ -13390,7 +14236,11 @@ class ConversionsListResponseTotals {
       required this.revenueCents,
       required this.commissionCents,
       this.costPerAcquisitionCents,
-      this.revenuePerAmbassadorCents});
+      this.revenuePerAmbassadorCents,
+      required this.signups,
+      required this.purchases,
+      this.costPerSignupCents,
+      this.costPerCustomerCents});
 
   factory ConversionsListResponseTotals.fromJson(Map<String, dynamic> json) =>
       ConversionsListResponseTotals(
@@ -13413,6 +14263,14 @@ class ConversionsListResponseTotals {
         revenuePerAmbassadorCents: json['revenuePerAmbassadorCents'] == null
             ? null
             : (json['revenuePerAmbassadorCents'] as num).toInt(),
+        signups: (json['signups'] as num).toInt(),
+        purchases: (json['purchases'] as num).toInt(),
+        costPerSignupCents: json['costPerSignupCents'] == null
+            ? null
+            : (json['costPerSignupCents'] as num).toInt(),
+        costPerCustomerCents: json['costPerCustomerCents'] == null
+            ? null
+            : (json['costPerCustomerCents'] as num).toInt(),
       );
 
   final int clicks;
@@ -13441,6 +14299,18 @@ class ConversionsListResponseTotals {
   /// Integer cents
   final int? revenuePerAmbassadorCents;
 
+  /// Conversions that are a lead or a sign-up
+  final int signups;
+
+  /// Conversions that are a first payment; renewals are not counted
+  final int purchases;
+
+  /// All commissions of the campaign divided by its sign-ups; null without one Integer cents
+  final int? costPerSignupCents;
+
+  /// All commissions of the campaign divided by its purchases; null without one Integer cents
+  final int? costPerCustomerCents;
+
   Map<String, dynamic> toJson() => {
         'clicks': clicks,
         if (uniqueClicks != null) 'uniqueClicks': uniqueClicks,
@@ -13455,6 +14325,12 @@ class ConversionsListResponseTotals {
           'costPerAcquisitionCents': costPerAcquisitionCents,
         if (revenuePerAmbassadorCents != null)
           'revenuePerAmbassadorCents': revenuePerAmbassadorCents,
+        'signups': signups,
+        'purchases': purchases,
+        if (costPerSignupCents != null)
+          'costPerSignupCents': costPerSignupCents,
+        if (costPerCustomerCents != null)
+          'costPerCustomerCents': costPerCustomerCents,
       };
 }
 
@@ -14231,6 +15107,9 @@ class WebhooksListItem {
       required this.orgId,
       required this.url,
       required this.events,
+      required this.failures,
+      this.disabledAt,
+      this.disabledReason,
       required this.createdAt});
 
   factory WebhooksListItem.fromJson(Map<String, dynamic> json) =>
@@ -14241,6 +15120,13 @@ class WebhooksListItem {
         events: (json['events'] as List<dynamic>)
             .map((e0) => e0 as String)
             .toList(),
+        failures: (json['failures'] as num).toInt(),
+        disabledAt: json['disabledAt'] == null
+            ? null
+            : DateTime.parse(json['disabledAt'] as String),
+        disabledReason: json['disabledReason'] == null
+            ? null
+            : json['disabledReason'] as String,
         createdAt: DateTime.parse(json['createdAt'] as String),
       );
 
@@ -14252,6 +15138,13 @@ class WebhooksListItem {
 
   final List<String> events;
 
+  /// Failed attempts in a row; 25 pause the address
+  final int failures;
+
+  final DateTime? disabledAt;
+
+  final String? disabledReason;
+
   final DateTime createdAt;
 
   Map<String, dynamic> toJson() => {
@@ -14259,6 +15152,10 @@ class WebhooksListItem {
         'orgId': orgId,
         'url': url,
         'events': events,
+        'failures': failures,
+        if (disabledAt != null)
+          'disabledAt': disabledAt!.toUtc().toIso8601String(),
+        if (disabledReason != null) 'disabledReason': disabledReason,
         'createdAt': createdAt.toUtc().toIso8601String(),
       };
 }
@@ -14288,6 +15185,92 @@ class WebhooksCreateParams {
       };
 }
 
+class WebhooksUpdateParams {
+  const WebhooksUpdateParams({this.url, this.events, this.enabled});
+
+  factory WebhooksUpdateParams.fromJson(Map<String, dynamic> json) =>
+      WebhooksUpdateParams(
+        url: json['url'] == null ? null : json['url'] as String,
+        events: json['events'] == null
+            ? null
+            : (json['events'] as List<dynamic>)
+                .map((e0) => e0 as String)
+                .toList(),
+        enabled: json['enabled'] == null ? null : json['enabled'] as bool,
+      );
+
+  final String? url;
+
+  final List<String>? events;
+
+  final bool? enabled;
+
+  Map<String, dynamic> toJson() => {
+        if (url != null) 'url': url,
+        if (events != null) 'events': events,
+        if (enabled != null) 'enabled': enabled,
+      };
+}
+
+class WebhooksUpdateData {
+  const WebhooksUpdateData(
+      {required this.id,
+      required this.orgId,
+      required this.url,
+      required this.events,
+      required this.failures,
+      this.disabledAt,
+      this.disabledReason,
+      required this.createdAt});
+
+  factory WebhooksUpdateData.fromJson(Map<String, dynamic> json) =>
+      WebhooksUpdateData(
+        id: json['id'] as String,
+        orgId: json['orgId'] as String,
+        url: json['url'] as String,
+        events: (json['events'] as List<dynamic>)
+            .map((e0) => e0 as String)
+            .toList(),
+        failures: (json['failures'] as num).toInt(),
+        disabledAt: json['disabledAt'] == null
+            ? null
+            : DateTime.parse(json['disabledAt'] as String),
+        disabledReason: json['disabledReason'] == null
+            ? null
+            : json['disabledReason'] as String,
+        createdAt: DateTime.parse(json['createdAt'] as String),
+      );
+
+  final String id;
+
+  final String orgId;
+
+  final String url;
+
+  final List<String> events;
+
+  /// Failed attempts in a row; 25 pause the address
+  final int failures;
+
+  final DateTime? disabledAt;
+
+  final String? disabledReason;
+
+  final DateTime createdAt;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'orgId': orgId,
+        'url': url,
+        'events': events,
+        'failures': failures,
+        if (disabledAt != null)
+          'disabledAt': disabledAt!.toUtc().toIso8601String(),
+        if (disabledReason != null) 'disabledReason': disabledReason,
+        'createdAt': createdAt.toUtc().toIso8601String(),
+      };
+}
+
 class WebhooksDeleteData {
   const WebhooksDeleteData({required this.deleted});
 
@@ -14301,6 +15284,253 @@ class WebhooksDeleteData {
 
   Map<String, dynamic> toJson() => {
         'deleted': deleted,
+      };
+}
+
+class WebhooksTestData {
+  const WebhooksTestData({required this.ok, this.status, this.error});
+
+  factory WebhooksTestData.fromJson(Map<String, dynamic> json) =>
+      WebhooksTestData(
+        ok: json['ok'] as bool,
+        status: json['status'] == null ? null : (json['status'] as num).toInt(),
+        error: json['error'] == null ? null : json['error'] as String,
+      );
+
+  final bool ok;
+
+  final int? status;
+
+  final String? error;
+
+  Map<String, dynamic> toJson() => {
+        'ok': ok,
+        if (status != null) 'status': status,
+        if (error != null) 'error': error,
+      };
+}
+
+class SandboxCreatorsCreateParams {
+  const SandboxCreatorsCreateParams(
+      {this.displayName, this.country, this.accounts});
+
+  factory SandboxCreatorsCreateParams.fromJson(Map<String, dynamic> json) =>
+      SandboxCreatorsCreateParams(
+        displayName:
+            json['displayName'] == null ? null : json['displayName'] as String,
+        country: json['country'] == null ? null : json['country'] as String,
+        accounts: json['accounts'] == null
+            ? null
+            : (json['accounts'] as List<dynamic>)
+                .map((e0) => SandboxCreatorsCreateParamsAccountsItem.fromJson(
+                    e0 as Map<String, dynamic>))
+                .toList(),
+      );
+
+  final String? displayName;
+
+  /// ISO 3166-1 alpha-2, US when absent; decides cpmCentsByCountry and country eligibility
+  final String? country;
+
+  final List<SandboxCreatorsCreateParamsAccountsItem>? accounts;
+
+  Map<String, dynamic> toJson() => {
+        if (displayName != null) 'displayName': displayName,
+        if (country != null) 'country': country,
+        if (accounts != null)
+          'accounts': accounts!.map((e0) => e0.toJson()).toList(),
+      };
+}
+
+class SandboxCreatorsCreateParamsAccountsItem {
+  const SandboxCreatorsCreateParamsAccountsItem(
+      {required this.platform, this.followers});
+
+  factory SandboxCreatorsCreateParamsAccountsItem.fromJson(
+          Map<String, dynamic> json) =>
+      SandboxCreatorsCreateParamsAccountsItem(
+        platform: json['platform'] as String,
+        followers: json['followers'] == null
+            ? null
+            : (json['followers'] as num).toInt(),
+      );
+
+  /// One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.
+  final String platform;
+
+  /// 10,000 when absent
+  final int? followers;
+
+  Map<String, dynamic> toJson() => {
+        'platform': platform,
+        if (followers != null) 'followers': followers,
+      };
+}
+
+class SandboxJoinParams {
+  const SandboxJoinParams(
+      {required this.campaignId,
+      required this.creatorId,
+      this.applicationNote,
+      this.answers});
+
+  factory SandboxJoinParams.fromJson(Map<String, dynamic> json) =>
+      SandboxJoinParams(
+        campaignId: json['campaignId'] as String,
+        creatorId: json['creatorId'] as String,
+        applicationNote: json['applicationNote'] == null
+            ? null
+            : json['applicationNote'] as String,
+        answers: json['answers'] == null
+            ? null
+            : (json['answers'] as Map<String, dynamic>)
+                .map((k, v0) => MapEntry(k, v0 as String)),
+      );
+
+  final String campaignId;
+
+  /// A test creator (sandbox.creators.list)
+  final String creatorId;
+
+  final String? applicationNote;
+
+  /// Answers to the campaign's application questions, by question id
+  final Map<String, String>? answers;
+
+  Map<String, dynamic> toJson() => {
+        'campaignId': campaignId,
+        'creatorId': creatorId,
+        if (applicationNote != null) 'applicationNote': applicationNote,
+        if (answers != null) 'answers': answers,
+      };
+}
+
+class SandboxDraftsSubmitParams {
+  const SandboxDraftsSubmitParams(
+      {required this.campaignId,
+      required this.creatorId,
+      required this.platform,
+      required this.url,
+      this.caption,
+      this.hashtags,
+      this.note,
+      this.durationSeconds,
+      this.width,
+      this.height});
+
+  factory SandboxDraftsSubmitParams.fromJson(Map<String, dynamic> json) =>
+      SandboxDraftsSubmitParams(
+        campaignId: json['campaignId'] as String,
+        creatorId: json['creatorId'] as String,
+        platform: json['platform'] as String,
+        url: json['url'] as String,
+        caption: json['caption'] == null ? null : json['caption'] as String,
+        hashtags: json['hashtags'] == null
+            ? null
+            : (json['hashtags'] as List<dynamic>)
+                .map((e0) => e0 as String)
+                .toList(),
+        note: json['note'] == null ? null : json['note'] as String,
+        durationSeconds: json['durationSeconds'] == null
+            ? null
+            : (json['durationSeconds'] as num).toDouble(),
+        width: json['width'] == null ? null : (json['width'] as num).toInt(),
+        height: json['height'] == null ? null : (json['height'] as num).toInt(),
+      );
+
+  final String campaignId;
+
+  final String creatorId;
+
+  /// One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.
+  final String platform;
+
+  /// Any address: nothing is fetched
+  final String url;
+
+  final String? caption;
+
+  final List<String>? hashtags;
+
+  final String? note;
+
+  final double? durationSeconds;
+
+  final int? width;
+
+  final int? height;
+
+  Map<String, dynamic> toJson() => {
+        'campaignId': campaignId,
+        'creatorId': creatorId,
+        'platform': platform,
+        'url': url,
+        if (caption != null) 'caption': caption,
+        if (hashtags != null) 'hashtags': hashtags,
+        if (note != null) 'note': note,
+        if (durationSeconds != null) 'durationSeconds': durationSeconds,
+        if (width != null) 'width': width,
+        if (height != null) 'height': height,
+      };
+}
+
+class SandboxPublicationsSubmitParams {
+  const SandboxPublicationsSubmitParams(
+      {required this.campaignId,
+      required this.creatorId,
+      required this.platform,
+      this.views,
+      this.draftId});
+
+  factory SandboxPublicationsSubmitParams.fromJson(Map<String, dynamic> json) =>
+      SandboxPublicationsSubmitParams(
+        campaignId: json['campaignId'] as String,
+        creatorId: json['creatorId'] as String,
+        platform: json['platform'] as String,
+        views: json['views'] == null ? null : (json['views'] as num).toInt(),
+        draftId: json['draftId'] == null ? null : json['draftId'] as String,
+      );
+
+  final String campaignId;
+
+  final String creatorId;
+
+  /// One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.
+  final String platform;
+
+  /// 0 when absent
+  final int? views;
+
+  /// The approved draft this clip was made from; when absent, the creator's newest approved draft
+  /// without a post is used
+  final String? draftId;
+
+  Map<String, dynamic> toJson() => {
+        'campaignId': campaignId,
+        'creatorId': creatorId,
+        'platform': platform,
+        if (views != null) 'views': views,
+        if (draftId != null) 'draftId': draftId,
+      };
+}
+
+class SandboxPublicationsSetViewsParams {
+  const SandboxPublicationsSetViewsParams({required this.views, this.removed});
+
+  factory SandboxPublicationsSetViewsParams.fromJson(
+          Map<String, dynamic> json) =>
+      SandboxPublicationsSetViewsParams(
+        views: (json['views'] as num).toInt(),
+        removed: json['removed'] == null ? null : json['removed'] as bool,
+      );
+
+  final int views;
+
+  final bool? removed;
+
+  Map<String, dynamic> toJson() => {
+        'views': views,
+        if (removed != null) 'removed': removed,
       };
 }
 
@@ -15319,6 +16549,7 @@ class ProfileUpdateParams {
       this.headline,
       this.location,
       this.audienceNotes,
+      this.audience,
       this.availability,
       this.links,
       this.sections,
@@ -15344,6 +16575,10 @@ class ProfileUpdateParams {
         audienceNotes: json['audienceNotes'] == null
             ? null
             : json['audienceNotes'] as String,
+        audience: json['audience'] == null
+            ? null
+            : ProfileUpdateParamsAudience.fromJson(
+                json['audience'] as Map<String, dynamic>),
         availability: json['availability'] == null
             ? null
             : json['availability'] as String,
@@ -15405,6 +16640,10 @@ class ProfileUpdateParams {
 
   final String? audienceNotes;
 
+  /// Figures from your own platform analytics. Shown as self-reported, in the Audience section of
+  /// your profile, and businesses can search by audience country
+  final ProfileUpdateParamsAudience? audience;
+
   /// One of: `open`, `limited`, `unavailable`.
   final String? availability;
 
@@ -15437,6 +16676,7 @@ class ProfileUpdateParams {
         if (headline != null) 'headline': headline,
         if (location != null) 'location': location,
         if (audienceNotes != null) 'audienceNotes': audienceNotes,
+        if (audience != null) 'audience': audience!.toJson(),
         if (availability != null) 'availability': availability,
         if (links != null) 'links': links!.map((e0) => e0.toJson()).toList(),
         if (sections != null) 'sections': sections!.toJson(),
@@ -15449,6 +16689,38 @@ class ProfileUpdateParams {
           'preferredPlatforms': preferredPlatforms,
         if (creatorTypes != null) 'creatorTypes': creatorTypes,
         if (listedPublicly != null) 'listedPublicly': listedPublicly,
+      };
+}
+
+class ProfileUpdateParamsAudience {
+  const ProfileUpdateParamsAudience(
+      {this.countries, this.ageGroup, this.femalePercent});
+
+  factory ProfileUpdateParamsAudience.fromJson(Map<String, dynamic> json) =>
+      ProfileUpdateParamsAudience(
+        countries: json['countries'] == null
+            ? null
+            : (json['countries'] as Map<String, dynamic>)
+                .map((k, v0) => MapEntry(k, (v0 as num).toInt())),
+        ageGroup: json['ageGroup'] == null ? null : json['ageGroup'] as String,
+        femalePercent: json['femalePercent'] == null
+            ? null
+            : (json['femalePercent'] as num).toInt(),
+      );
+
+  /// Percent of your audience per country, like {"US": 60, "GB": 20}; five countries at most, 100
+  /// in total at most
+  final Map<String, int>? countries;
+
+  /// Your largest age group One of: `13-17`, `18-24`, `25-34`, `35-44`, `45+`.
+  final String? ageGroup;
+
+  final int? femalePercent;
+
+  Map<String, dynamic> toJson() => {
+        if (countries != null) 'countries': countries,
+        if (ageGroup != null) 'ageGroup': ageGroup,
+        if (femalePercent != null) 'femalePercent': femalePercent,
       };
 }
 
@@ -15896,6 +17168,9 @@ class CreatorDraftsSubmitParams {
       this.caption,
       this.hashtags,
       this.note,
+      this.durationSeconds,
+      this.width,
+      this.height,
       required this.campaignId,
       required this.platform});
 
@@ -15909,6 +17184,11 @@ class CreatorDraftsSubmitParams {
                 .map((e0) => e0 as String)
                 .toList(),
         note: json['note'] == null ? null : json['note'] as String,
+        durationSeconds: json['durationSeconds'] == null
+            ? null
+            : (json['durationSeconds'] as num).toDouble(),
+        width: json['width'] == null ? null : (json['width'] as num).toInt(),
+        height: json['height'] == null ? null : (json['height'] as num).toInt(),
         campaignId: json['campaignId'] as String,
         platform: json['platform'] as String,
       );
@@ -15924,6 +17204,14 @@ class CreatorDraftsSubmitParams {
   /// Anything the reviewer should know
   final String? note;
 
+  /// Length of the video in seconds; needed when the brief sets minSeconds or maxSeconds
+  final double? durationSeconds;
+
+  /// Frame width in pixels; with height, needed when the brief sets aspectRatio
+  final int? width;
+
+  final int? height;
+
   final String campaignId;
 
   /// Where it will be posted One of: `tiktok`, `instagram`, `youtube`, `facebook`, `x`.
@@ -15934,6 +17222,9 @@ class CreatorDraftsSubmitParams {
         if (caption != null) 'caption': caption,
         if (hashtags != null) 'hashtags': hashtags,
         if (note != null) 'note': note,
+        if (durationSeconds != null) 'durationSeconds': durationSeconds,
+        if (width != null) 'width': width,
+        if (height != null) 'height': height,
         'campaignId': campaignId,
         'platform': platform,
       };
@@ -15941,7 +17232,13 @@ class CreatorDraftsSubmitParams {
 
 class CreatorDraftsReviseParams {
   const CreatorDraftsReviseParams(
-      {required this.url, this.caption, this.hashtags, this.note});
+      {required this.url,
+      this.caption,
+      this.hashtags,
+      this.note,
+      this.durationSeconds,
+      this.width,
+      this.height});
 
   factory CreatorDraftsReviseParams.fromJson(Map<String, dynamic> json) =>
       CreatorDraftsReviseParams(
@@ -15953,6 +17250,11 @@ class CreatorDraftsReviseParams {
                 .map((e0) => e0 as String)
                 .toList(),
         note: json['note'] == null ? null : json['note'] as String,
+        durationSeconds: json['durationSeconds'] == null
+            ? null
+            : (json['durationSeconds'] as num).toDouble(),
+        width: json['width'] == null ? null : (json['width'] as num).toInt(),
+        height: json['height'] == null ? null : (json['height'] as num).toInt(),
       );
 
   /// The video to review: an unlisted or private link, or the `url` creator.uploads.create returned
@@ -15966,11 +17268,22 @@ class CreatorDraftsReviseParams {
   /// Anything the reviewer should know
   final String? note;
 
+  /// Length of the video in seconds; needed when the brief sets minSeconds or maxSeconds
+  final double? durationSeconds;
+
+  /// Frame width in pixels; with height, needed when the brief sets aspectRatio
+  final int? width;
+
+  final int? height;
+
   Map<String, dynamic> toJson() => {
         'url': url,
         if (caption != null) 'caption': caption,
         if (hashtags != null) 'hashtags': hashtags,
         if (note != null) 'note': note,
+        if (durationSeconds != null) 'durationSeconds': durationSeconds,
+        if (width != null) 'width': width,
+        if (height != null) 'height': height,
       };
 }
 
