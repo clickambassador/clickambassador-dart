@@ -13,6 +13,17 @@ void main() {
     await f.client.me.get();
     f.verify();
   });
+  test('organizations.list', () async {
+    final f = Fixture('organizations.list');
+    await f.client.organizations.list();
+    f.verify();
+  });
+  test('organizations.create', () async {
+    final f = Fixture('organizations.create');
+    await f.client.organizations.create(
+        OrganizationsCreateParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
   test('tokens.list', () async {
     final f = Fixture('tokens.list');
     await f.client.tokens.list();

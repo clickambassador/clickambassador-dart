@@ -54,6 +54,79 @@
    }
   }
  },
+ "organizations.list": {
+  "method": "GET",
+  "path": "/api/v1/organizations",
+  "pathParams": {},
+  "query": {},
+  "body": null,
+  "status": 200,
+  "response": {
+   "data": [
+    {
+     "id": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+     "kind": "business",
+     "name": "text",
+     "slug": "text",
+     "website": "text",
+     "industry": "text",
+     "description": "text",
+     "logoUrl": "text",
+     "coverUrl": "text",
+     "tagline": "text",
+     "accentColor": "text",
+     "featuredCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+     "country": "text",
+     "contactEmail": "text",
+     "platformFeeBps": 1,
+     "verifiedAt": "2026-01-02T03:04:05.678Z",
+     "suspendedAt": "2026-01-02T03:04:05.678Z",
+     "createdAt": "2026-01-02T03:04:05.678Z",
+     "role": "owner"
+    }
+   ]
+  }
+ },
+ "organizations.create": {
+  "method": "POST",
+  "path": "/api/v1/organizations",
+  "pathParams": {},
+  "query": {},
+  "body": {
+   "name": "text",
+   "website": "https://example.com/x",
+   "industry": "text",
+   "description": "text",
+   "logoUrl": "https://example.com/x",
+   "country": "text",
+   "contactEmail": "text",
+   "brandName": "text"
+  },
+  "status": 201,
+  "response": {
+   "data": {
+    "id": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+    "kind": "business",
+    "name": "text",
+    "slug": "text",
+    "website": "text",
+    "industry": "text",
+    "description": "text",
+    "logoUrl": "text",
+    "coverUrl": "text",
+    "tagline": "text",
+    "accentColor": "text",
+    "featuredCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+    "country": "text",
+    "contactEmail": "text",
+    "platformFeeBps": 1,
+    "verifiedAt": "2026-01-02T03:04:05.678Z",
+    "suspendedAt": "2026-01-02T03:04:05.678Z",
+    "createdAt": "2026-01-02T03:04:05.678Z",
+    "role": "owner"
+   }
+  }
+ },
  "tokens.list": {
   "method": "GET",
   "path": "/api/v1/tokens",
@@ -6664,6 +6737,7 @@
      "title": "text",
      "body": "text",
      "href": "text",
+     "orgId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
      "readAt": "2026-01-02T03:04:05.678Z",
      "createdAt": "2026-01-02T03:04:05.678Z"
     }

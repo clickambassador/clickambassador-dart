@@ -185,7 +185,7 @@ class ApiToken {
 
   final String userId;
 
-  /// One of: `organization`, `creator`.
+  /// One of: `organization`, `creator`, `account`.
   final String kind;
 
   final String? orgId;
@@ -256,6 +256,129 @@ class MeLimits {
         if (dailySpendCapCents != null)
           'dailySpendCapCents': dailySpendCapCents,
         'spentTodayCents': spentTodayCents,
+      };
+}
+
+class AccountOrganization {
+  const AccountOrganization(
+      {required this.id,
+      required this.kind,
+      required this.name,
+      required this.slug,
+      this.website,
+      this.industry,
+      this.description,
+      this.logoUrl,
+      this.coverUrl,
+      this.tagline,
+      this.accentColor,
+      this.featuredCampaignId,
+      this.country,
+      this.contactEmail,
+      this.platformFeeBps,
+      this.verifiedAt,
+      this.suspendedAt,
+      required this.createdAt,
+      required this.role});
+
+  factory AccountOrganization.fromJson(Map<String, dynamic> json) =>
+      AccountOrganization(
+        id: json['id'] as String,
+        kind: json['kind'] as String,
+        name: json['name'] as String,
+        slug: json['slug'] as String,
+        website: json['website'] == null ? null : json['website'] as String,
+        industry: json['industry'] == null ? null : json['industry'] as String,
+        description:
+            json['description'] == null ? null : json['description'] as String,
+        logoUrl: json['logoUrl'] == null ? null : json['logoUrl'] as String,
+        coverUrl: json['coverUrl'] == null ? null : json['coverUrl'] as String,
+        tagline: json['tagline'] == null ? null : json['tagline'] as String,
+        accentColor:
+            json['accentColor'] == null ? null : json['accentColor'] as String,
+        featuredCampaignId: json['featuredCampaignId'] == null
+            ? null
+            : json['featuredCampaignId'] as String,
+        country: json['country'] == null ? null : json['country'] as String,
+        contactEmail: json['contactEmail'] == null
+            ? null
+            : json['contactEmail'] as String,
+        platformFeeBps: json['platformFeeBps'] == null
+            ? null
+            : (json['platformFeeBps'] as num).toInt(),
+        verifiedAt: json['verifiedAt'] == null
+            ? null
+            : DateTime.parse(json['verifiedAt'] as String),
+        suspendedAt: json['suspendedAt'] == null
+            ? null
+            : DateTime.parse(json['suspendedAt'] as String),
+        createdAt: DateTime.parse(json['createdAt'] as String),
+        role: json['role'] as String,
+      );
+
+  final String id;
+
+  /// One of: `business`, `agency`.
+  final String kind;
+
+  final String name;
+
+  final String slug;
+
+  final String? website;
+
+  final String? industry;
+
+  final String? description;
+
+  final String? logoUrl;
+
+  final String? coverUrl;
+
+  final String? tagline;
+
+  final String? accentColor;
+
+  final String? featuredCampaignId;
+
+  final String? country;
+
+  final String? contactEmail;
+
+  final int? platformFeeBps;
+
+  final DateTime? verifiedAt;
+
+  final DateTime? suspendedAt;
+
+  final DateTime createdAt;
+
+  /// One of: `owner`, `admin`, `campaign_manager`, `recruiter`, `analyst`, `finance`, `viewer`.
+  final String role;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'kind': kind,
+        'name': name,
+        'slug': slug,
+        if (website != null) 'website': website,
+        if (industry != null) 'industry': industry,
+        if (description != null) 'description': description,
+        if (logoUrl != null) 'logoUrl': logoUrl,
+        if (coverUrl != null) 'coverUrl': coverUrl,
+        if (tagline != null) 'tagline': tagline,
+        if (accentColor != null) 'accentColor': accentColor,
+        if (featuredCampaignId != null)
+          'featuredCampaignId': featuredCampaignId,
+        if (country != null) 'country': country,
+        if (contactEmail != null) 'contactEmail': contactEmail,
+        if (platformFeeBps != null) 'platformFeeBps': platformFeeBps,
+        if (verifiedAt != null)
+          'verifiedAt': verifiedAt!.toUtc().toIso8601String(),
+        if (suspendedAt != null)
+          'suspendedAt': suspendedAt!.toUtc().toIso8601String(),
+        'createdAt': createdAt.toUtc().toIso8601String(),
+        'role': role,
       };
 }
 
@@ -9686,6 +9809,7 @@ class CreatorNotification {
       required this.title,
       this.body,
       this.href,
+      this.orgId,
       this.readAt,
       required this.createdAt});
 
@@ -9696,6 +9820,7 @@ class CreatorNotification {
         title: json['title'] as String,
         body: json['body'] == null ? null : json['body'] as String,
         href: json['href'] == null ? null : json['href'] as String,
+        orgId: json['orgId'] == null ? null : json['orgId'] as String,
         readAt: json['readAt'] == null
             ? null
             : DateTime.parse(json['readAt'] as String),
@@ -9712,6 +9837,8 @@ class CreatorNotification {
 
   final String? href;
 
+  final String? orgId;
+
   final DateTime? readAt;
 
   final DateTime createdAt;
@@ -9722,6 +9849,7 @@ class CreatorNotification {
         'title': title,
         if (body != null) 'body': body,
         if (href != null) 'href': href,
+        if (orgId != null) 'orgId': orgId,
         if (readAt != null) 'readAt': readAt!.toUtc().toIso8601String(),
         'createdAt': createdAt.toUtc().toIso8601String(),
       };
@@ -11149,6 +11277,63 @@ class CreatorLevelRequirement {
         'approvalRate': approvalRate,
         'rating': rating,
         'ratings': ratings,
+      };
+}
+
+class OrganizationsCreateParams {
+  const OrganizationsCreateParams(
+      {required this.name,
+      this.website,
+      this.industry,
+      this.description,
+      this.logoUrl,
+      this.country,
+      this.contactEmail,
+      this.brandName});
+
+  factory OrganizationsCreateParams.fromJson(Map<String, dynamic> json) =>
+      OrganizationsCreateParams(
+        name: json['name'] as String,
+        website: json['website'] == null ? null : json['website'] as String,
+        industry: json['industry'] == null ? null : json['industry'] as String,
+        description:
+            json['description'] == null ? null : json['description'] as String,
+        logoUrl: json['logoUrl'] == null ? null : json['logoUrl'] as String,
+        country: json['country'] == null ? null : json['country'] as String,
+        contactEmail: json['contactEmail'] == null
+            ? null
+            : json['contactEmail'] as String,
+        brandName:
+            json['brandName'] == null ? null : json['brandName'] as String,
+      );
+
+  final String name;
+
+  final String? website;
+
+  final String? industry;
+
+  final String? description;
+
+  final String? logoUrl;
+
+  /// ISO 3166-1 alpha-2
+  final String? country;
+
+  final String? contactEmail;
+
+  /// The first brand; the organization's name when absent
+  final String? brandName;
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        if (website != null) 'website': website,
+        if (industry != null) 'industry': industry,
+        if (description != null) 'description': description,
+        if (logoUrl != null) 'logoUrl': logoUrl,
+        if (country != null) 'country': country,
+        if (contactEmail != null) 'contactEmail': contactEmail,
+        if (brandName != null) 'brandName': brandName,
       };
 }
 
