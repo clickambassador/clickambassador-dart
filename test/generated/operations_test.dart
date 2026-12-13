@@ -261,13 +261,22 @@ void main() {
         params: DraftsRejectParams.fromJson(f.body as Map<String, dynamic>));
     f.verify();
   });
+  test('drafts.bulk_review', () async {
+    final f = Fixture('drafts.bulk_review');
+    await f.client.drafts.bulkReview(
+        DraftsBulkReviewParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
   test('publications.list', () async {
     final f = Fixture('publications.list');
     await f.client.publications.list(
         limit: 1,
         offset: 1,
         campaignId: '3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b',
-        status: 'submitted');
+        status: 'submitted',
+        platform: 'tiktok',
+        minViews: 1,
+        sort: 'newest');
     f.verify();
   });
   test('publications.review', () async {
@@ -337,6 +346,11 @@ void main() {
     await f.client.campaigns.refund('id-id');
     f.verify();
   });
+  test('invoices.list', () async {
+    final f = Fixture('invoices.list');
+    await f.client.invoices.list();
+    f.verify();
+  });
   test('disputes.list', () async {
     final f = Fixture('disputes.list');
     await f.client.disputes.list(limit: 1, offset: 1, status: 'open');
@@ -375,6 +389,8 @@ void main() {
         maxFollowers: 1,
         verifiedFollowersOnly: true,
         country: 'text',
+        audienceCountry: 'text',
+        minAudiencePercent: 1,
         language: 'text',
         verified: true,
         minVerifiedViews: 1,
@@ -510,9 +526,69 @@ void main() {
         .create(WebhooksCreateParams.fromJson(f.body as Map<String, dynamic>));
     f.verify();
   });
+  test('webhooks.update', () async {
+    final f = Fixture('webhooks.update');
+    await f.client.webhooks.update('id-id',
+        params: WebhooksUpdateParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
   test('webhooks.delete', () async {
     final f = Fixture('webhooks.delete');
     await f.client.webhooks.delete('id-id');
+    f.verify();
+  });
+  test('webhooks.rotate_secret', () async {
+    final f = Fixture('webhooks.rotate_secret');
+    await f.client.webhooks.rotateSecret('id-id');
+    f.verify();
+  });
+  test('webhooks.test', () async {
+    final f = Fixture('webhooks.test');
+    await f.client.webhooks.test('id-id');
+    f.verify();
+  });
+  test('webhooks.deliveries.list', () async {
+    final f = Fixture('webhooks.deliveries.list');
+    await f.client.webhooks.deliveries.list('id-id', limit: 1);
+    f.verify();
+  });
+  test('sandbox.creators.list', () async {
+    final f = Fixture('sandbox.creators.list');
+    await f.client.sandbox.creators.list();
+    f.verify();
+  });
+  test('sandbox.creators.create', () async {
+    final f = Fixture('sandbox.creators.create');
+    await f.client.sandbox.creators.create(
+        params: SandboxCreatorsCreateParams.fromJson(
+            f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('sandbox.join', () async {
+    final f = Fixture('sandbox.join');
+    await f.client.sandbox
+        .join(SandboxJoinParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('sandbox.drafts.submit', () async {
+    final f = Fixture('sandbox.drafts.submit');
+    await f.client.sandbox.drafts.submit(
+        SandboxDraftsSubmitParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('sandbox.publications.submit', () async {
+    final f = Fixture('sandbox.publications.submit');
+    await f.client.sandbox.publications.submit(
+        SandboxPublicationsSubmitParams.fromJson(
+            f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('sandbox.publications.set_views', () async {
+    final f = Fixture('sandbox.publications.set_views');
+    await f.client.sandbox.publications.setViews(
+        'id-id',
+        SandboxPublicationsSetViewsParams.fromJson(
+            f.body as Map<String, dynamic>));
     f.verify();
   });
   test('assets.list', () async {

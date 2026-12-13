@@ -18,6 +18,7 @@ extension ClickAmbassadorResources on ClickAmbassador {
   ConversionsResource get conversions => ConversionsResource(this);
   EarningsResource get earnings => EarningsResource(this);
   PayoutsResource get payouts => PayoutsResource(this);
+  InvoicesResource get invoices => InvoicesResource(this);
   DisputesResource get disputes => DisputesResource(this);
   AnalyticsResource get analytics => AnalyticsResource(this);
   CreatorsResource get creators => CreatorsResource(this);
@@ -26,6 +27,7 @@ extension ClickAmbassadorResources on ClickAmbassador {
   SavedSearchesResource get savedSearches => SavedSearchesResource(this);
   RulesResource get rules => RulesResource(this);
   WebhooksResource get webhooks => WebhooksResource(this);
+  SandboxResource get sandbox => SandboxResource(this);
   AssetsResource get assets => AssetsResource(this);
   ConversationsResource get conversations => ConversationsResource(this);
   MessagesResource get messages => MessagesResource(this);
@@ -982,9 +984,12 @@ class InvitationsResource {
 
   /// Invite creators, an email address, or create an open link
   ///
-  /// Invites up to 500 creators by id (each is notified), one email address (an email is sent), or
-  /// makes an open link anyone can accept. Creators already invited or participating are skipped
-  /// and listed in skippedCreatorIds. Free; nothing is owed until an invited creator earns.
+  /// Also in bulk: a list of email addresses, one of the organization's creator lists, or the
+  /// creators of another of its campaigns (`target.kind` emails, list, campaign). With
+  /// `followUpDays` an unanswered invitation is sent again by itself. Invites up to 500 creators by
+  /// id (each is notified), one email address (an email is sent), or makes an open link anyone can
+  /// accept. Creators already invited or participating are skipped and listed in skippedCreatorIds.
+  /// Free; nothing is owed until an invited creator earns.
   ///
   /// Operation `invitations.create`; audience business; scope `invitations:write`.
   Future<InvitationsCreateResponse> create(InvitationsCreateParams params,
@@ -1156,6 +1161,26 @@ class DraftsResource {
     return response.decode(
         (json) => ContentDraft.fromJson(json['data'] as Map<String, dynamic>));
   }
+
+  /// Give several drafts the same answer
+  ///
+  /// Approves, sends back or rejects up to 100 pending drafts of the organization in one call, with
+  /// one note for all (required unless approving). Each draft is answered by itself: `results` says
+  /// which went through and why another did not (already answered, the revision limit); an id that
+  /// is not one of the organization's drafts fails the whole call with 404. Approving pays a
+  /// campaign's sample fee where one is set.
+  ///
+  /// Operation `drafts.bulk_review`; audience business; scope `publications:write`.
+  Future<DraftsBulkReviewData> bulkReview(DraftsBulkReviewParams params,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'drafts.bulk_review',
+      body: params.toJson(),
+      options: options,
+    );
+    return response.decode((json) =>
+        DraftsBulkReviewData.fromJson(json['data'] as Map<String, dynamic>));
+  }
 }
 
 /// `publications.*`
@@ -1167,18 +1192,23 @@ class PublicationsResource {
   PublicationsMetricsResource get metrics =>
       PublicationsMetricsResource(_client);
 
-  /// List the publications submitted to a clipping campaign
+  /// List the clips creators posted: one campaign's, or the organization's whole library
   ///
-  /// Every clip creators submitted to one clipping campaign, with its views, what it has earned and
-  /// who posted it. Filter by status: `submitted` and `pending_verification` are waiting for
-  /// review. Reads only.
+  /// With `campaignId`: every clip submitted to that clipping campaign, oldest first, with its
+  /// views, what it has earned and who posted it. Without it: the organization's clip library
+  /// across all campaigns, newest first, or most viewed first with `sort=views`. Filter by status
+  /// (`submitted` and `pending_verification` are waiting for review), platform and `minViews`.
+  /// Reads only.
   ///
   /// Operation `publications.list`; audience business; scope `publications:read`.
   Future<ListPage<PublicationWithCreator>> list(
-      {required String campaignId,
-      int? limit,
+      {int? limit,
       int? offset,
+      String? campaignId,
       String? status,
+      String? platform,
+      int? minViews,
+      String? sort,
       RequestOptions? options}) async {
     final response = await _client.execute(
       'publications.list',
@@ -1186,7 +1216,10 @@ class PublicationsResource {
         'limit': limit?.toString(),
         'offset': offset?.toString(),
         'campaignId': campaignId,
-        'status': status
+        'status': status,
+        'platform': platform,
+        'minViews': minViews?.toString(),
+        'sort': sort
       },
       options: options,
     );
@@ -1196,10 +1229,13 @@ class PublicationsResource {
 
   /// Every item of [list], page after page, starting at the given position.
   Stream<PublicationWithCreator> listAll(
-      {required String campaignId,
-      int? limit,
+      {int? limit,
       int? offset,
+      String? campaignId,
       String? status,
+      String? platform,
+      int? minViews,
+      String? sort,
       RequestOptions? options}) {
     return _client.paginate(
       'publications.list',
@@ -1207,7 +1243,10 @@ class PublicationsResource {
         'limit': limit?.toString(),
         'offset': offset?.toString(),
         'campaignId': campaignId,
-        'status': status
+        'status': status,
+        'platform': platform,
+        'minViews': minViews?.toString(),
+        'sort': sort
       },
       style: PaginationStyle.offset,
       item: (e) => PublicationWithCreator.fromJson(e as Map<String, dynamic>),
@@ -1294,9 +1333,10 @@ class ConversionsResource {
 
   /// Referral results of an ambassador campaign, per ambassador
   ///
-  /// Clicks, conversions, revenue and commission for one ambassador campaign: campaign totals plus
-  /// one row per ambassador with their referral link and code. A null count means the program's
-  /// platform does not report it. Reads only.
+  /// Clicks, conversions, revenue and commission for one ambassador campaign: campaign totals (with
+  /// what a sign-up and a paying customer cost in commission) plus one row per ambassador with
+  /// their referral link and code. A null count means the program's platform does not report it.
+  /// Reads only.
   ///
   /// Operation `conversions.list`; audience business; scope `conversions:read`.
   Future<ConversionsListResponse> list(
@@ -1482,6 +1522,32 @@ class PayoutsResource {
   }
 }
 
+/// `invoices.*`
+class InvoicesResource {
+  const InvoicesResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// The organization's invoices and its credit
+  ///
+  /// For campaigns on invoiced funding (`config.funding.mode` postpaid): `credit` is the limit
+  /// Click Ambassador gave the organization, what its invoiced campaigns use of it and what is free
+  /// for a new budget; `overdue` true blocks publishing and budget raises. `invoices` are the
+  /// monthly bills, newest first, each with its spend per campaign (`lines`), due date and, when it
+  /// can be paid online, `payUrl`. An invoice past its due date pauses the running invoiced
+  /// campaigns. Reads only.
+  ///
+  /// Operation `invoices.list`; audience business; scope `finance:read`.
+  Future<Invoices> list({RequestOptions? options}) async {
+    final response = await _client.execute(
+      'invoices.list',
+      options: options,
+    );
+    return response.decode(
+        (json) => Invoices.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
 /// `disputes.*`
 class DisputesResource {
   const DisputesResource(this._client);
@@ -1661,6 +1727,8 @@ class CreatorsResource {
       int? maxFollowers,
       bool? verifiedFollowersOnly,
       String? country,
+      String? audienceCountry,
+      int? minAudiencePercent,
       String? language,
       bool? verified,
       int? minVerifiedViews,
@@ -1678,6 +1746,8 @@ class CreatorsResource {
         'maxFollowers': maxFollowers?.toString(),
         'verifiedFollowersOnly': verifiedFollowersOnly?.toString(),
         'country': country,
+        'audienceCountry': audienceCountry,
+        'minAudiencePercent': minAudiencePercent?.toString(),
         'language': language,
         'verified': verified?.toString(),
         'minVerifiedViews': minVerifiedViews?.toString(),
@@ -1700,6 +1770,8 @@ class CreatorsResource {
       int? maxFollowers,
       bool? verifiedFollowersOnly,
       String? country,
+      String? audienceCountry,
+      int? minAudiencePercent,
       String? language,
       bool? verified,
       int? minVerifiedViews,
@@ -1717,6 +1789,8 @@ class CreatorsResource {
         'maxFollowers': maxFollowers?.toString(),
         'verifiedFollowersOnly': verifiedFollowersOnly?.toString(),
         'country': country,
+        'audienceCountry': audienceCountry,
+        'minAudiencePercent': minAudiencePercent?.toString(),
         'language': language,
         'verified': verified?.toString(),
         'minVerifiedViews': minVerifiedViews?.toString(),
@@ -2170,6 +2244,9 @@ class WebhooksResource {
 
   final ClickAmbassador _client;
 
+  WebhooksDeliveriesResource get deliveries =>
+      WebhooksDeliveriesResource(_client);
+
   /// The addresses the organization's events are sent to
   ///
   /// Every webhook address with the event types it receives (an empty list means all). The signing
@@ -2208,6 +2285,26 @@ class WebhooksResource {
         WebhookWithSecret.fromJson(json['data'] as Map<String, dynamic>));
   }
 
+  /// Change, pause or resume a webhook address
+  ///
+  /// Another https address, other event types (an empty list means all), or `enabled`: false pauses
+  /// the address, true resumes it and starts its failure count again. An address is paused by
+  /// itself after 25 failed attempts in a row (`disabledAt`, `disabledReason`); events that
+  /// happened while it was paused are not sent later.
+  ///
+  /// Operation `webhooks.update`; audience business; scope `organization:write`.
+  Future<WebhooksUpdateData> update(String id,
+      {WebhooksUpdateParams? params, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'webhooks.update',
+      path: {'id': id},
+      body: params?.toJson(),
+      options: options,
+    );
+    return response.decode((json) =>
+        WebhooksUpdateData.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
   /// Stop sending events to an address
   ///
   /// Removes the address; events already queued for it are dropped. 404 when it is not the
@@ -2223,6 +2320,220 @@ class WebhooksResource {
     );
     return response.decode((json) =>
         WebhooksDeleteData.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Replace a webhook address's signing secret
+  ///
+  /// The answer carries the new secret, once. The old one stops verifying immediately, so update
+  /// the receiver straight away.
+  ///
+  /// Operation `webhooks.rotate_secret`; audience business; scope `organization:write`.
+  Future<WebhookWithSecret> rotateSecret(String id,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'webhooks.rotate_secret',
+      path: {'id': id},
+      options: options,
+    );
+    return response.decode((json) =>
+        WebhookWithSecret.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Send a test event to a webhook address
+  ///
+  /// Posts `{id, type: "webhook.test", data}` to the address now, signed like every delivery, and
+  /// answers with what came back: `ok` (a 2xx status), `status`, or `error` when the address did
+  /// not answer. Works on a paused address too; it is not counted as a delivery or a failure.
+  ///
+  /// Operation `webhooks.test`; audience business; scope `organization:write`.
+  Future<WebhooksTestData> test(String id, {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'webhooks.test',
+      path: {'id': id},
+      options: options,
+    );
+    return response.decode((json) =>
+        WebhooksTestData.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `webhooks.deliveries.*`
+class WebhooksDeliveriesResource {
+  const WebhooksDeliveriesResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// What was sent to a webhook address and what came back
+  ///
+  /// The last deliveries to the address, newest first: the event, how many attempts it took, the
+  /// last HTTP status or error, and when it was delivered (null: not yet, it is being retried or
+  /// was given up). Kept 30 days. Reads only.
+  ///
+  /// Operation `webhooks.deliveries.list`; audience business; scope `organization:read`.
+  Future<List<WebhookDelivery>> list(String id,
+      {int? limit, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'webhooks.deliveries.list',
+      path: {'id': id},
+      query: {'limit': limit?.toString()},
+      options: options,
+    );
+    return response.decode((json) => (json['data'] as List<dynamic>)
+        .map((e0) => WebhookDelivery.fromJson(e0 as Map<String, dynamic>))
+        .toList());
+  }
+}
+
+/// `sandbox.*`
+class SandboxResource {
+  const SandboxResource(this._client);
+
+  final ClickAmbassador _client;
+
+  SandboxCreatorsResource get creators => SandboxCreatorsResource(_client);
+
+  SandboxDraftsResource get drafts => SandboxDraftsResource(_client);
+
+  SandboxPublicationsResource get publications =>
+      SandboxPublicationsResource(_client);
+
+  /// A test creator joins a campaign
+  ///
+  /// Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. What
+  /// creator.campaigns.join does for a real creator: joins an open campaign, applies to one that
+  /// takes applications (answer it with participations.approve), or accepts the invitation you sent
+  /// it (invitations.create with its id) on an invite-only one. Eligibility is enforced. In an
+  /// ambassador campaign the participation carries the creator's `referralCode` and `referralUrl`:
+  /// report customers for it with conversions.report.
+  ///
+  /// Operation `sandbox.join`; audience business; scope `campaigns:write`.
+  Future<Participation> join(SandboxJoinParams params,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'sandbox.join',
+      body: params.toJson(),
+      options: options,
+    );
+    return response.decode(
+        (json) => Participation.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `sandbox.creators.*`
+class SandboxCreatorsResource {
+  const SandboxCreatorsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// The sandbox organization's test creators
+  ///
+  /// Test creators with their account on each platform. Empty outside a sandbox organization. Reads
+  /// only.
+  ///
+  /// Operation `sandbox.creators.list`; audience business; scope `campaigns:read`.
+  Future<List<TestCreator>> list({RequestOptions? options}) async {
+    final response = await _client.execute(
+      'sandbox.creators.list',
+      options: options,
+    );
+    return response.decode((json) => (json['data'] as List<dynamic>)
+        .map((e0) => TestCreator.fromJson(e0 as Map<String, dynamic>))
+        .toList());
+  }
+
+  /// Make a test creator
+  ///
+  /// Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. A
+  /// creator that exists only in this sandbox: no login, hidden from every directory and search,
+  /// never paid. It has a verified account on each platform asked for (all five when `accounts` is
+  /// absent), so eligibility rules about platforms, followers and country can be tried from both
+  /// sides. 50 at most.
+  ///
+  /// Operation `sandbox.creators.create`; audience business; scope `campaigns:write`.
+  Future<TestCreator> create(
+      {SandboxCreatorsCreateParams? params, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'sandbox.creators.create',
+      body: params?.toJson(),
+      options: options,
+    );
+    return response.decode(
+        (json) => TestCreator.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `sandbox.drafts.*`
+class SandboxDraftsResource {
+  const SandboxDraftsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// A test creator sends a draft for approval
+  ///
+  /// Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. What
+  /// creator.drafts.submit does for a real creator, in a campaign whose `approval.content` is
+  /// first_post or every_post. The draft is checked against the brief and waits in drafts.list for
+  /// drafts.approve, drafts.request_changes or drafts.reject.
+  ///
+  /// Operation `sandbox.drafts.submit`; audience business; scope `campaigns:write`.
+  Future<ContentDraft> submit(SandboxDraftsSubmitParams params,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'sandbox.drafts.submit',
+      body: params.toJson(),
+      options: options,
+    );
+    return response.decode(
+        (json) => ContentDraft.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `sandbox.publications.*`
+class SandboxPublicationsResource {
+  const SandboxPublicationsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// A test creator posts a clip with a number of views
+  ///
+  /// Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. What
+  /// creator.publications.submit does for a real creator, with a made-up address on the platform,
+  /// followed by a view count as the platform would report it: the clip is verified and its
+  /// earnings are computed from the campaign's terms (rates, thresholds, caps, limits, budget), in
+  /// test money. Where the campaign asks for an approved draft, pass its `draftId`. Change the
+  /// views later with sandbox.publications.set_views.
+  ///
+  /// Operation `sandbox.publications.submit`; audience business; scope `campaigns:write`.
+  Future<Publication> submit(SandboxPublicationsSubmitParams params,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'sandbox.publications.submit',
+      body: params.toJson(),
+      options: options,
+    );
+    return response.decode(
+        (json) => Publication.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Set what the platform reports for a sandbox clip
+  ///
+  /// Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. The
+  /// clip's total views as of now, settled as a real metrics sync is: more views earn more, within
+  /// the campaign's terms. `removed: true` takes the post down, which withdraws its earnings when
+  /// the campaign's `keepUpDays` has not passed.
+  ///
+  /// Operation `sandbox.publications.set_views`; audience business; scope `campaigns:write`.
+  Future<Publication> setViews(
+      String id, SandboxPublicationsSetViewsParams params,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'sandbox.publications.set_views',
+      path: {'id': id},
+      body: params.toJson(),
+      options: options,
+    );
+    return response.decode(
+        (json) => Publication.fromJson(json['data'] as Map<String, dynamic>));
   }
 }
 
