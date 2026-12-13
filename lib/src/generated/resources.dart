@@ -13,6 +13,7 @@ extension ClickAmbassadorResources on ClickAmbassador {
   CampaignsResource get campaigns => CampaignsResource(this);
   ParticipationsResource get participations => ParticipationsResource(this);
   InvitationsResource get invitations => InvitationsResource(this);
+  DraftsResource get drafts => DraftsResource(this);
   PublicationsResource get publications => PublicationsResource(this);
   ConversionsResource get conversions => ConversionsResource(this);
   EarningsResource get earnings => EarningsResource(this);
@@ -24,6 +25,7 @@ extension ClickAmbassadorResources on ClickAmbassador {
   CreatorListsResource get creatorLists => CreatorListsResource(this);
   SavedSearchesResource get savedSearches => SavedSearchesResource(this);
   RulesResource get rules => RulesResource(this);
+  WebhooksResource get webhooks => WebhooksResource(this);
   AssetsResource get assets => AssetsResource(this);
   ConversationsResource get conversations => ConversationsResource(this);
   MessagesResource get messages => MessagesResource(this);
@@ -266,14 +268,17 @@ class CampaignsResource {
   ///
   /// Creates a draft clipping or ambassador campaign. Nothing is visible to creators and no money
   /// moves until the draft is funded and published with campaigns.publish. Fill the rest of the
-  /// draft with campaigns.update.
+  /// draft with campaigns.update. A draft may be incomplete, but a value that could never publish
+  /// (a rate of zero, an unknown commission model) is refused here. Use dry_run to check the input
+  /// without creating anything.
   ///
-  /// Operation `campaigns.create`; audience business; scope `campaigns:write`.
+  /// Operation `campaigns.create`; audience business; scope `campaigns:write`; supports dry run.
   Future<Campaign> create(CampaignsCreateParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'campaigns.create',
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -448,8 +453,10 @@ class CampaignsResource {
   ///
   /// For a completed or cancelled campaign: sends the money paid in and not earned by creators back
   /// to the original payment methods, newest payment first, and lowers the budget by the same
-  /// amount. Answers refundedCents 0 when nothing is left. Money returns to the business, so
-  /// nothing counts against the daily spending cap, but money:write is still required.
+  /// amount. This also happens by itself once no earning of the campaign is still waiting out its
+  /// hold, so calling it is only needed to get the money sooner. Answers refundedCents 0 when
+  /// nothing is left. Money returns to the business, so nothing counts against the daily spending
+  /// cap, but money:write is still required.
   ///
   /// Operation `campaigns.refund`; audience business; scope `finance:write`, `money:write`; moves
   /// money (also needs `money:write`).
@@ -494,7 +501,11 @@ class CampaignsProgramResource {
   /// business already runs at Referalli; the credentials are tested with a live call first, stored
   /// encrypted and never returned. `external`: any other platform, described by its link template.
   /// A draft can take any source; after publication only the credentials of the same connected
-  /// program can be replaced (send the same programId with new credentials). Free.
+  /// program can be replaced (send the same programId with new credentials). A Referalli API key
+  /// needs the scopes programs:read, partners:write, links:write, referrals:read and
+  /// commissions:read, plus referrals:write and billing:write unless `reportsOwnConversions` is
+  /// true; payouts:read and webhooks:write are optional (payout status, and updates pushed instead
+  /// of polled). A refusal names every missing scope at once. Free.
   ///
   /// Operation `campaigns.program.connect`; audience business; scope `campaigns:write`.
   Future<ProgramCheck> connect(String id, Object? params,
@@ -1019,6 +1030,131 @@ class InvitationsResource {
     );
     return response.decode(
         (json) => Invitation.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `drafts.*`
+class DraftsResource {
+  const DraftsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// The drafts creators sent for review before posting
+  ///
+  /// For a clipping campaign whose `config.approval.content` is `first_post` or `every_post`: what
+  /// creators plan to post (video link, caption, hashtags), every earlier version, and the brief
+  /// checks. Filter `status=pending` for the review queue, oldest first. Reads only.
+  ///
+  /// Operation `drafts.list`; audience business; scope `publications:read`.
+  Future<ListPage<ContentDraft>> list(
+      {required String campaignId,
+      int? limit,
+      int? offset,
+      String? status,
+      RequestOptions? options}) async {
+    final response = await _client.execute(
+      'drafts.list',
+      query: {
+        'limit': limit?.toString(),
+        'offset': offset?.toString(),
+        'campaignId': campaignId,
+        'status': status
+      },
+      options: options,
+    );
+    return response.decode((json) => ListPage.fromJson(
+        json, (e) => ContentDraft.fromJson(e as Map<String, dynamic>)));
+  }
+
+  /// Every item of [list], page after page, starting at the given position.
+  Stream<ContentDraft> listAll(
+      {required String campaignId,
+      int? limit,
+      int? offset,
+      String? status,
+      RequestOptions? options}) {
+    return _client.paginate(
+      'drafts.list',
+      query: {
+        'limit': limit?.toString(),
+        'offset': offset?.toString(),
+        'campaignId': campaignId,
+        'status': status
+      },
+      style: PaginationStyle.offset,
+      item: (e) => ContentDraft.fromJson(e as Map<String, dynamic>),
+      options: options,
+    );
+  }
+
+  /// One draft with every version and answer
+  ///
+  /// The draft, its rounds and its brief checks. Reads only.
+  ///
+  /// Operation `drafts.get`; audience business; scope `publications:read`.
+  Future<ContentDraft> get(String id, {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'drafts.get',
+      path: {'id': id},
+      options: options,
+    );
+    return response.decode(
+        (json) => ContentDraft.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Approve a draft for posting
+  ///
+  /// The creator may now post it and submit the publication with this draft's id; one approved
+  /// draft backs one publication. Needs the member to review content; moves no money. A note is
+  /// optional.
+  ///
+  /// Operation `drafts.approve`; audience business; scope `publications:write`.
+  Future<ContentDraft> approve(String id,
+      {DraftsApproveParams? params, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'drafts.approve',
+      path: {'id': id},
+      body: params?.toJson(),
+      options: options,
+    );
+    return response.decode(
+        (json) => ContentDraft.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Ask the creator to change a draft
+  ///
+  /// Sends the draft back with a note or comments (optionally at a second of the video); the
+  /// creator answers with a new version. Allowed `config.approval.maxRevisions` times per draft,
+  /// then it must be approved or rejected (409).
+  ///
+  /// Operation `drafts.request_changes`; audience business; scope `publications:write`.
+  Future<ContentDraft> requestChanges(String id,
+      {DraftsRequestChangesParams? params, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'drafts.request_changes',
+      path: {'id': id},
+      body: params?.toJson(),
+      options: options,
+    );
+    return response.decode(
+        (json) => ContentDraft.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Reject a draft
+  ///
+  /// Ends this draft with a reason the creator reads. The creator can send a different draft.
+  ///
+  /// Operation `drafts.reject`; audience business; scope `publications:write`.
+  Future<ContentDraft> reject(String id,
+      {DraftsRejectParams? params, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'drafts.reject',
+      path: {'id': id},
+      body: params?.toJson(),
+      options: options,
+    );
+    return response.decode(
+        (json) => ContentDraft.fromJson(json['data'] as Map<String, dynamic>));
   }
 }
 
@@ -2028,6 +2164,68 @@ class RulesResource {
   }
 }
 
+/// `webhooks.*`
+class WebhooksResource {
+  const WebhooksResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// The addresses the organization's events are sent to
+  ///
+  /// Every webhook address with the event types it receives (an empty list means all). The signing
+  /// secret is shown only when the address is created. Reads only.
+  ///
+  /// Operation `webhooks.list`; audience business; scope `organization:read`.
+  Future<List<WebhooksListItem>> list({RequestOptions? options}) async {
+    final response = await _client.execute(
+      'webhooks.list',
+      options: options,
+    );
+    return response.decode((json) => (json['data'] as List<dynamic>)
+        .map((e0) => WebhooksListItem.fromJson(e0 as Map<String, dynamic>))
+        .toList());
+  }
+
+  /// Send the organization's events to an address
+  ///
+  /// From now on every event of the organization's campaigns (or only the `events` listed) is sent
+  /// as `POST` to the https address, as JSON `{id, type, data}`. Each request carries
+  /// `Clickambassador-Signature: t=<unix seconds>,v1=<hex>`, where v1 is HMAC-SHA256 of
+  /// `<t>.<raw body>` with the `secret` this call returns once: store it and check every request.
+  /// Answer 2xx within 10 seconds; anything else is retried with growing delays up to 8 times, so
+  /// the same `id` can arrive more than once. The address must be on the public internet. Ten
+  /// addresses per organization.
+  ///
+  /// Operation `webhooks.create`; audience business; scope `organization:write`.
+  Future<WebhookWithSecret> create(WebhooksCreateParams params,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'webhooks.create',
+      body: params.toJson(),
+      options: options,
+    );
+    return response.decode((json) =>
+        WebhookWithSecret.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Stop sending events to an address
+  ///
+  /// Removes the address; events already queued for it are dropped. 404 when it is not the
+  /// organization's.
+  ///
+  /// Operation `webhooks.delete`; audience business; scope `organization:write`; destructive.
+  Future<WebhooksDeleteData> delete(String id,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'webhooks.delete',
+      path: {'id': id},
+      options: options,
+    );
+    return response.decode((json) =>
+        WebhooksDeleteData.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
 /// `assets.*`
 class AssetsResource {
   const AssetsResource(this._client);
@@ -2085,7 +2283,8 @@ class AssetsResource {
   /// Add an asset by its address
   ///
   /// Adds a file or a piece of copy to the library, or to one campaign when `campaignId` is given;
-  /// creators with access see it at once. The asset is linked by URL. Free.
+  /// creators with access see it at once. The asset is linked by URL; to store the file here first,
+  /// see assets.upload_url. Free.
   ///
   /// Operation `assets.create`; audience business; scope `content:write`.
   Future<Asset> create(AssetsCreateParams params,
@@ -2097,6 +2296,25 @@ class AssetsResource {
     );
     return response
         .decode((json) => Asset.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Get an address to upload a file to
+  ///
+  /// To store a file (a raw video, an image, a logo) with Click Ambassador: call this, send the
+  /// file with `PUT uploadUrl` and exactly the returned `headers` within the hour, then call
+  /// assets.create with the returned `url`. Nothing is listed for creators until assets.create.
+  /// Answers `unsupported` on a server without file storage. Free.
+  ///
+  /// Operation `assets.upload_url`; audience business; scope `content:write`.
+  Future<AssetUpload> uploadUrl(AssetsUploadUrlParams params,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'assets.upload_url',
+      body: params.toJson(),
+      options: options,
+    );
+    return response.decode(
+        (json) => AssetUpload.fromJson(json['data'] as Map<String, dynamic>));
   }
 
   /// Edit an asset
@@ -3194,10 +3412,11 @@ class SocialAccountsVerificationResource {
 
   /// Check the bio for the verification code
   ///
-  /// Reads the account's public profile on the platform and looks for the issued code. `verified:
-  /// true` proves ownership and replaces a self-reported follower count with the platform's own;
-  /// `false` means the code is not in the bio yet (save the bio, wait a minute, retry). Answers 501
-  /// when the platform cannot be read: the code stays for an administrator to review.
+  /// Reads the account's public profile on the platform and looks for the issued code.
+  /// `verified: true` proves ownership and replaces a self-reported follower count with the
+  /// platform's own; `false` means the code is not in the bio yet (save the bio, wait a minute,
+  /// retry). Answers 501 when the platform cannot be read: the code stays for an administrator to
+  /// review.
   ///
   /// Operation `social_accounts.verification.check`; audience creator; scope `profile:write`.
   Future<SocialAccountsVerificationCheckData> check(String id,
@@ -3575,6 +3794,10 @@ class CreatorResource {
   CreatorInvitationsResource get invitations =>
       CreatorInvitationsResource(_client);
 
+  CreatorDraftsResource get drafts => CreatorDraftsResource(_client);
+
+  CreatorUploadsResource get uploads => CreatorUploadsResource(_client);
+
   CreatorPublicationsResource get publications =>
       CreatorPublicationsResource(_client);
 
@@ -3872,6 +4095,132 @@ class CreatorInvitationsResource {
     );
     return response.decode((json) =>
         CreatorParticipation.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `creator.drafts.*`
+class CreatorDraftsResource {
+  const CreatorDraftsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// The creator's drafts and what the business answered
+  ///
+  /// Drafts sent for approval before posting, newest first, with every version, the reviewer's
+  /// notes and the brief checks. Filter by campaign. Reads only.
+  ///
+  /// Operation `creator.drafts.list`; audience creator; scope `content:read`.
+  Future<ListPage<CreatorDraft>> list(
+      {int? limit,
+      int? offset,
+      String? campaignId,
+      RequestOptions? options}) async {
+    final response = await _client.execute(
+      'creator.drafts.list',
+      query: {
+        'limit': limit?.toString(),
+        'offset': offset?.toString(),
+        'campaignId': campaignId
+      },
+      options: options,
+    );
+    return response.decode((json) => ListPage.fromJson(
+        json, (e) => CreatorDraft.fromJson(e as Map<String, dynamic>)));
+  }
+
+  /// Every item of [list], page after page, starting at the given position.
+  Stream<CreatorDraft> listAll(
+      {int? limit, int? offset, String? campaignId, RequestOptions? options}) {
+    return _client.paginate(
+      'creator.drafts.list',
+      query: {
+        'limit': limit?.toString(),
+        'offset': offset?.toString(),
+        'campaignId': campaignId
+      },
+      style: PaginationStyle.offset,
+      item: (e) => CreatorDraft.fromJson(e as Map<String, dynamic>),
+      options: options,
+    );
+  }
+
+  /// Send a draft for approval before posting
+  ///
+  /// For a clipping campaign that approves content first (its config `approval.content` is
+  /// `first_post` or `every_post`; 422 otherwise). The business approves it, asks for changes or
+  /// rejects it; a campaign with a review deadline approves it by itself when the business does not
+  /// answer in time. Once `status` is `approved`, post the clip and call
+  /// creator.publications.submit with `draftId`.
+  ///
+  /// Operation `creator.drafts.submit`; audience creator; scope `content:write`.
+  Future<CreatorDraft> submit(CreatorDraftsSubmitParams params,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'creator.drafts.submit',
+      body: params.toJson(),
+      options: options,
+    );
+    return response.decode(
+        (json) => CreatorDraft.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// One draft with every version and answer
+  ///
+  /// The draft, its rounds and its brief checks. Reads only.
+  ///
+  /// Operation `creator.drafts.get`; audience creator; scope `content:read`.
+  Future<CreatorDraft> get(String id, {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'creator.drafts.get',
+      path: {'id': id},
+      options: options,
+    );
+    return response.decode(
+        (json) => CreatorDraft.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Answer a change request with a new version
+  ///
+  /// Only for a draft whose `status` is `changes_requested` (409 otherwise): stores the new version
+  /// next to the earlier ones and puts the draft back in the review queue.
+  ///
+  /// Operation `creator.drafts.revise`; audience creator; scope `content:write`.
+  Future<CreatorDraft> revise(String id, CreatorDraftsReviseParams params,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'creator.drafts.revise',
+      path: {'id': id},
+      body: params.toJson(),
+      options: options,
+    );
+    return response.decode(
+        (json) => CreatorDraft.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `creator.uploads.*`
+class CreatorUploadsResource {
+  const CreatorUploadsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// Get an address to upload a file to
+  ///
+  /// For a draft video or an application sample: call this, send the file with `PUT uploadUrl` and
+  /// exactly the returned `headers` within the hour, then use the returned `url` in
+  /// creator.drafts.submit or as the answer to a file question. Answers `unsupported` on a server
+  /// without file storage; use an unlisted link then.
+  ///
+  /// Operation `creator.uploads.create`; audience creator; scope `content:write`.
+  Future<CreatorUpload> create(CreatorUploadsCreateParams params,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'creator.uploads.create',
+      body: params.toJson(),
+      options: options,
+    );
+    return response.decode(
+        (json) => CreatorUpload.fromJson(json['data'] as Map<String, dynamic>));
   }
 }
 

@@ -10,6 +10,7 @@ never touched. Python standard library only; needs the Dart SDK on PATH for form
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -93,7 +94,10 @@ def enc(t, e, d=0):
 
 
 def doc(text, indent):
-    return "".join("%s/// %s\n" % (indent, line) if line else "%s///\n" % indent for line in doc_lines(text, 96 - len(indent)))
+    # A code span split over two lines stops being code, and dartdoc then reads its <angle brackets> as HTML.
+    text = re.sub(r"`[^`\n]*`", lambda m: m.group().replace(" ", "\x00"), text)
+    lines = [line.replace("\x00", " ") for line in doc_lines(text, 96 - len(indent))]
+    return "".join("%s/// %s\n" % (indent, line) if line else "%s///\n" % indent for line in lines)
 
 
 def models(spec):
