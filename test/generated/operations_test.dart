@@ -540,6 +540,17 @@ void main() {
     await f.client.exports.bucket.remove();
     f.verify();
   });
+  test('exports.bigquery.set', () async {
+    final f = Fixture('exports.bigquery.set');
+    await f.client.exports.bigquery
+        .set(ExportsBigquerySetParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('exports.bigquery.remove', () async {
+    final f = Fixture('exports.bigquery.remove');
+    await f.client.exports.bigquery.remove();
+    f.verify();
+  });
   test('creators.search', () async {
     final f = Fixture('creators.search');
     await f.client.creators.search(
@@ -1135,26 +1146,6 @@ void main() {
   test('social_accounts.verification.check', () async {
     final f = Fixture('social_accounts.verification.check');
     await f.client.socialAccounts.verification.check('id-id');
-    f.verify();
-  });
-  test('social_accounts.message_code.send', () async {
-    final f = Fixture('social_accounts.message_code.send');
-    await f.client.socialAccounts.messageCode.send('id-id');
-    f.verify();
-  });
-  test('social_accounts.message_code.confirm', () async {
-    final f = Fixture('social_accounts.message_code.confirm');
-    await f.client.socialAccounts.messageCode.confirm(
-        'id-id',
-        SocialAccountsMessageCodeConfirmParams.fromJson(
-            f.body as Map<String, dynamic>));
-    f.verify();
-  });
-  test('social_accounts.connect.start', () async {
-    final f = Fixture('social_accounts.connect.start');
-    await f.client.socialAccounts.connect.start(
-        SocialAccountsConnectStartParams.fromJson(
-            f.body as Map<String, dynamic>));
     f.verify();
   });
   test('saved_answers.list', () async {

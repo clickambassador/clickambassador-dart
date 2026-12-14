@@ -79,8 +79,93 @@
      "tagline": "text",
      "accentColor": "text",
      "featuredCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
-     "page": "any",
-     "verification": "any",
+     "page": {
+      "sections": {
+       "order": [
+        "campaigns"
+       ],
+       "hidden": [
+        "campaigns"
+       ]
+      },
+      "about": "text",
+      "values": [
+       {
+        "icon": "dollar",
+        "title": "text",
+        "text": "text"
+       }
+      ],
+      "faq": [
+       {
+        "question": "text",
+        "answer": "text"
+       }
+      ],
+      "gallery": [
+       {
+        "type": "image",
+        "url": "https://example.com/x",
+        "caption": "text"
+       }
+      ],
+      "press": [
+       {
+        "name": "text",
+        "url": "https://example.com/x",
+        "logoUrl": "https://example.com/x"
+       }
+      ],
+      "contact": [
+       {
+        "label": "text",
+        "value": "text"
+       }
+      ],
+      "featuredCampaignIds": [
+       "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b"
+      ],
+      "stats": [
+       "totalPaid"
+      ],
+      "videoUrl": "https://example.com/x",
+      "secondaryColor": "text",
+      "logoDarkUrl": "https://example.com/x",
+      "coverFocus": {
+       "x": 1,
+       "y": 1
+      },
+      "coverMobileUrl": "https://example.com/x",
+      "theme": {
+       "buttons": "rounded",
+       "headings": "heavy"
+      },
+      "seo": {
+       "title": "text",
+       "description": "text",
+       "imageUrl": "https://example.com/x",
+       "noindex": true
+      },
+      "guidelines": {
+       "dos": [
+        "text"
+       ],
+       "donts": [
+        "text"
+       ],
+       "approvedClaims": [
+        "text"
+       ],
+       "bannedClaims": [
+        "text"
+       ]
+      }
+     },
+     "verification": {
+      "method": "dns",
+      "domain": "text",
+      "token": "text"
+     },
      "country": "text",
      "contactEmail": "text",
      "platformFeeBps": 1,
@@ -128,8 +213,93 @@
     "tagline": "text",
     "accentColor": "text",
     "featuredCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
-    "page": "any",
-    "verification": "any",
+    "page": {
+     "sections": {
+      "order": [
+       "campaigns"
+      ],
+      "hidden": [
+       "campaigns"
+      ]
+     },
+     "about": "text",
+     "values": [
+      {
+       "icon": "dollar",
+       "title": "text",
+       "text": "text"
+      }
+     ],
+     "faq": [
+      {
+       "question": "text",
+       "answer": "text"
+      }
+     ],
+     "gallery": [
+      {
+       "type": "image",
+       "url": "https://example.com/x",
+       "caption": "text"
+      }
+     ],
+     "press": [
+      {
+       "name": "text",
+       "url": "https://example.com/x",
+       "logoUrl": "https://example.com/x"
+      }
+     ],
+     "contact": [
+      {
+       "label": "text",
+       "value": "text"
+      }
+     ],
+     "featuredCampaignIds": [
+      "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b"
+     ],
+     "stats": [
+      "totalPaid"
+     ],
+     "videoUrl": "https://example.com/x",
+     "secondaryColor": "text",
+     "logoDarkUrl": "https://example.com/x",
+     "coverFocus": {
+      "x": 1,
+      "y": 1
+     },
+     "coverMobileUrl": "https://example.com/x",
+     "theme": {
+      "buttons": "rounded",
+      "headings": "heavy"
+     },
+     "seo": {
+      "title": "text",
+      "description": "text",
+      "imageUrl": "https://example.com/x",
+      "noindex": true
+     },
+     "guidelines": {
+      "dos": [
+       "text"
+      ],
+      "donts": [
+       "text"
+      ],
+      "approvedClaims": [
+       "text"
+      ],
+      "bannedClaims": [
+       "text"
+      ]
+     }
+    },
+    "verification": {
+     "method": "dns",
+     "domain": "text",
+     "token": "text"
+    },
     "country": "text",
     "contactEmail": "text",
     "platformFeeBps": 1,
@@ -316,6 +486,7 @@
    "description": "text",
    "brandId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
    "accessMode": "public",
+   "listed": true,
    "startsAt": "2026-01-02T03:04:05.678Z",
    "endsAt": "2026-01-02T03:04:05.678Z",
    "platforms": [
@@ -516,6 +687,7 @@
     "status": "draft",
     "sandbox": true,
     "accessMode": "public",
+    "listed": true,
     "startsAt": "2026-01-02T03:04:05.678Z",
     "endsAt": "2026-01-02T03:04:05.678Z",
     "platforms": [
@@ -523,16 +695,240 @@
     ],
     "industry": "text",
     "eligibility": {
-     "key": "any"
+     "countries": [
+      "text"
+     ],
+     "platforms": [
+      "tiktok"
+     ],
+     "minFollowers": 1,
+     "categories": [
+      "text"
+     ],
+     "requireVerifiedAccount": true,
+     "requireApproval": true,
+     "autoApprove": true,
+     "maxActiveCreators": 1
     },
     "config": {
-     "key": "any"
+     "controls": [
+      {
+       "name": "text",
+       "when": {
+        "minLevel": "new",
+        "maxLevel": "new",
+        "minFollowers": 1,
+        "maxFollowers": 1,
+        "verifiedAudience": true,
+        "countries": [
+         "text"
+        ],
+        "notCountries": [
+         "text"
+        ],
+        "audienceCountry": "text",
+        "minAudiencePercent": 1,
+        "minVerifiedViews": 1,
+        "minCompleted": 1,
+        "minApprovalRate": 1,
+        "minRating": 1.5,
+        "platforms": [
+         "tiktok"
+        ],
+        "firstClips": 1
+       },
+       "then": {
+        "application": "approve",
+        "drafts": "required",
+        "views": "auto",
+        "autoViews": 1,
+        "holdDays": 1,
+        "cpmPercent": 1,
+        "maxPayoutPerCreatorCents": 1,
+        "maxClipsPerDay": 1
+       }
+      }
+     ],
+     "approval": {
+      "content": "off",
+      "maxRevisions": 1,
+      "sampleFeeCents": 1,
+      "slaHours": 1
+     },
+     "funding": {
+      "mode": "escrow"
+     },
+     "maxSpendPerDayCents": 1,
+     "maxSpendPerWeekCents": 1,
+     "onBudgetExhausted": "pause",
+     "cpmCents": 1,
+     "tiers": [
+      {
+       "fromViews": 1,
+       "cpmCents": 1
+      }
+     ],
+     "cpmCentsByPlatform": {
+      "key": 1
+     },
+     "cpmCentsByCountry": {
+      "key": 1
+     },
+     "countryRateBasis": "profile",
+     "budgetShareByPlatform": {
+      "key": 1
+     },
+     "referralCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+     "rights": {
+      "organicRepost": true,
+      "paidAds": true,
+      "durationDays": 1
+     },
+     "keepUpDays": 1,
+     "viewWindowDays": 1,
+     "maxClipsPerDay": 1,
+     "minClipsPerWeek": 1,
+     "minQualifyingViews": 1,
+     "maxPayoutPerPublicationCents": 1,
+     "maxPayoutPerCreatorCents": 1,
+     "publicationBonusCents": 1,
+     "creatorReferralBonusCents": 1,
+     "milestones": [
+      {
+       "views": 1,
+       "bonusCents": 1
+      }
+     ],
+     "boosts": [
+      {
+       "name": "text",
+       "startsAt": "2026-01-02T03:04:05.678Z",
+       "endsAt": "2026-01-02T03:04:05.678Z",
+       "cpmPercent": 101
+      }
+     ],
+     "pools": [
+      {
+       "name": "text",
+       "amountCents": 1,
+       "top": 1,
+       "metric": "views",
+       "period": "month"
+      }
+     ],
+     "cpmBoost": {
+      "perPaidCustomer": 1,
+      "maxPercent": 1
+     },
+     "payout": {
+      "schedule": "weekly",
+      "minimumCents": 1
+     },
+     "holdDays": 1
     },
     "brief": {
-     "key": "any"
+     "objective": "text",
+     "messaging": "text",
+     "requiredMentions": [
+      "text"
+     ],
+     "spokenMentions": [
+      "text"
+     ],
+     "hashtags": [
+      "text"
+     ],
+     "prohibitedClaims": [
+      "text"
+     ],
+     "angles": [
+      {
+       "id": "text",
+       "name": "text",
+       "hooks": [
+        "text"
+       ],
+       "beats": [
+        "text"
+       ],
+       "exampleUrls": [
+        "https://example.com/x"
+       ],
+       "cpmPercent": 1
+      }
+     ],
+     "lengthGuidance": "text",
+     "minSeconds": 1,
+     "maxSeconds": 1,
+     "aspectRatio": "9:16",
+     "editingRequirements": "text",
+     "platformNotes": {
+      "key": "text"
+     },
+     "disclosure": "text",
+     "publicationInstructions": "text",
+     "exampleUrls": [
+      "https://example.com/x"
+     ]
     },
     "presentation": {
-     "key": "any"
+     "sections": {
+      "order": [
+       "stats"
+      ],
+      "hidden": [
+       "stats"
+      ]
+     },
+     "language": "text",
+     "headline": "text",
+     "summary": "text",
+     "translations": {
+      "key": {
+       "headline": "text",
+       "summary": "text",
+       "highlights": [
+        "text"
+       ],
+       "faq": [
+        {
+         "question": "text",
+         "answer": "text"
+        }
+       ]
+      }
+     },
+     "coverUrl": "https://example.com/x",
+     "gallery": [
+      "https://example.com/x"
+     ],
+     "liveStats": [
+      "creators"
+     ],
+     "highlights": [
+      "text"
+     ],
+     "faq": [
+      {
+       "question": "text",
+       "answer": "text"
+      }
+     ],
+     "questions": [
+      {
+       "id": "text",
+       "label": "text",
+       "type": "short_text",
+       "options": [
+        "text"
+       ],
+       "required": true
+      }
+     ],
+     "welcomeMessage": "text",
+     "perks": [
+      "text"
+     ]
     },
     "currency": "text",
     "budgetCents": 1,
@@ -569,6 +965,7 @@
      "status": "draft",
      "sandbox": true,
      "accessMode": "public",
+     "listed": true,
      "startsAt": "2026-01-02T03:04:05.678Z",
      "endsAt": "2026-01-02T03:04:05.678Z",
      "platforms": [
@@ -576,16 +973,240 @@
      ],
      "industry": "text",
      "eligibility": {
-      "key": "any"
+      "countries": [
+       "text"
+      ],
+      "platforms": [
+       "tiktok"
+      ],
+      "minFollowers": 1,
+      "categories": [
+       "text"
+      ],
+      "requireVerifiedAccount": true,
+      "requireApproval": true,
+      "autoApprove": true,
+      "maxActiveCreators": 1
      },
      "config": {
-      "key": "any"
+      "controls": [
+       {
+        "name": "text",
+        "when": {
+         "minLevel": "new",
+         "maxLevel": "new",
+         "minFollowers": 1,
+         "maxFollowers": 1,
+         "verifiedAudience": true,
+         "countries": [
+          "text"
+         ],
+         "notCountries": [
+          "text"
+         ],
+         "audienceCountry": "text",
+         "minAudiencePercent": 1,
+         "minVerifiedViews": 1,
+         "minCompleted": 1,
+         "minApprovalRate": 1,
+         "minRating": 1.5,
+         "platforms": [
+          "tiktok"
+         ],
+         "firstClips": 1
+        },
+        "then": {
+         "application": "approve",
+         "drafts": "required",
+         "views": "auto",
+         "autoViews": 1,
+         "holdDays": 1,
+         "cpmPercent": 1,
+         "maxPayoutPerCreatorCents": 1,
+         "maxClipsPerDay": 1
+        }
+       }
+      ],
+      "approval": {
+       "content": "off",
+       "maxRevisions": 1,
+       "sampleFeeCents": 1,
+       "slaHours": 1
+      },
+      "funding": {
+       "mode": "escrow"
+      },
+      "maxSpendPerDayCents": 1,
+      "maxSpendPerWeekCents": 1,
+      "onBudgetExhausted": "pause",
+      "cpmCents": 1,
+      "tiers": [
+       {
+        "fromViews": 1,
+        "cpmCents": 1
+       }
+      ],
+      "cpmCentsByPlatform": {
+       "key": 1
+      },
+      "cpmCentsByCountry": {
+       "key": 1
+      },
+      "countryRateBasis": "profile",
+      "budgetShareByPlatform": {
+       "key": 1
+      },
+      "referralCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+      "rights": {
+       "organicRepost": true,
+       "paidAds": true,
+       "durationDays": 1
+      },
+      "keepUpDays": 1,
+      "viewWindowDays": 1,
+      "maxClipsPerDay": 1,
+      "minClipsPerWeek": 1,
+      "minQualifyingViews": 1,
+      "maxPayoutPerPublicationCents": 1,
+      "maxPayoutPerCreatorCents": 1,
+      "publicationBonusCents": 1,
+      "creatorReferralBonusCents": 1,
+      "milestones": [
+       {
+        "views": 1,
+        "bonusCents": 1
+       }
+      ],
+      "boosts": [
+       {
+        "name": "text",
+        "startsAt": "2026-01-02T03:04:05.678Z",
+        "endsAt": "2026-01-02T03:04:05.678Z",
+        "cpmPercent": 101
+       }
+      ],
+      "pools": [
+       {
+        "name": "text",
+        "amountCents": 1,
+        "top": 1,
+        "metric": "views",
+        "period": "month"
+       }
+      ],
+      "cpmBoost": {
+       "perPaidCustomer": 1,
+       "maxPercent": 1
+      },
+      "payout": {
+       "schedule": "weekly",
+       "minimumCents": 1
+      },
+      "holdDays": 1
      },
      "brief": {
-      "key": "any"
+      "objective": "text",
+      "messaging": "text",
+      "requiredMentions": [
+       "text"
+      ],
+      "spokenMentions": [
+       "text"
+      ],
+      "hashtags": [
+       "text"
+      ],
+      "prohibitedClaims": [
+       "text"
+      ],
+      "angles": [
+       {
+        "id": "text",
+        "name": "text",
+        "hooks": [
+         "text"
+        ],
+        "beats": [
+         "text"
+        ],
+        "exampleUrls": [
+         "https://example.com/x"
+        ],
+        "cpmPercent": 1
+       }
+      ],
+      "lengthGuidance": "text",
+      "minSeconds": 1,
+      "maxSeconds": 1,
+      "aspectRatio": "9:16",
+      "editingRequirements": "text",
+      "platformNotes": {
+       "key": "text"
+      },
+      "disclosure": "text",
+      "publicationInstructions": "text",
+      "exampleUrls": [
+       "https://example.com/x"
+      ]
      },
      "presentation": {
-      "key": "any"
+      "sections": {
+       "order": [
+        "stats"
+       ],
+       "hidden": [
+        "stats"
+       ]
+      },
+      "language": "text",
+      "headline": "text",
+      "summary": "text",
+      "translations": {
+       "key": {
+        "headline": "text",
+        "summary": "text",
+        "highlights": [
+         "text"
+        ],
+        "faq": [
+         {
+          "question": "text",
+          "answer": "text"
+         }
+        ]
+       }
+      },
+      "coverUrl": "https://example.com/x",
+      "gallery": [
+       "https://example.com/x"
+      ],
+      "liveStats": [
+       "creators"
+      ],
+      "highlights": [
+       "text"
+      ],
+      "faq": [
+       {
+        "question": "text",
+        "answer": "text"
+       }
+      ],
+      "questions": [
+       {
+        "id": "text",
+        "label": "text",
+        "type": "short_text",
+        "options": [
+         "text"
+        ],
+        "required": true
+       }
+      ],
+      "welcomeMessage": "text",
+      "perks": [
+       "text"
+      ]
      },
      "currency": "text",
      "budgetCents": 1,
@@ -599,6 +1220,7 @@
      "termsVersion": 1,
      "createdAt": "2026-01-02T03:04:05.678Z"
     },
+    "partOf": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
     "brand": {
      "id": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
      "orgId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
@@ -633,6 +1255,7 @@
    "description": "text",
    "brandId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
    "accessMode": "public",
+   "listed": true,
    "startsAt": "2026-01-02T03:04:05.678Z",
    "endsAt": "2026-01-02T03:04:05.678Z",
    "platforms": [
@@ -831,6 +1454,7 @@
     "status": "draft",
     "sandbox": true,
     "accessMode": "public",
+    "listed": true,
     "startsAt": "2026-01-02T03:04:05.678Z",
     "endsAt": "2026-01-02T03:04:05.678Z",
     "platforms": [
@@ -838,16 +1462,240 @@
     ],
     "industry": "text",
     "eligibility": {
-     "key": "any"
+     "countries": [
+      "text"
+     ],
+     "platforms": [
+      "tiktok"
+     ],
+     "minFollowers": 1,
+     "categories": [
+      "text"
+     ],
+     "requireVerifiedAccount": true,
+     "requireApproval": true,
+     "autoApprove": true,
+     "maxActiveCreators": 1
     },
     "config": {
-     "key": "any"
+     "controls": [
+      {
+       "name": "text",
+       "when": {
+        "minLevel": "new",
+        "maxLevel": "new",
+        "minFollowers": 1,
+        "maxFollowers": 1,
+        "verifiedAudience": true,
+        "countries": [
+         "text"
+        ],
+        "notCountries": [
+         "text"
+        ],
+        "audienceCountry": "text",
+        "minAudiencePercent": 1,
+        "minVerifiedViews": 1,
+        "minCompleted": 1,
+        "minApprovalRate": 1,
+        "minRating": 1.5,
+        "platforms": [
+         "tiktok"
+        ],
+        "firstClips": 1
+       },
+       "then": {
+        "application": "approve",
+        "drafts": "required",
+        "views": "auto",
+        "autoViews": 1,
+        "holdDays": 1,
+        "cpmPercent": 1,
+        "maxPayoutPerCreatorCents": 1,
+        "maxClipsPerDay": 1
+       }
+      }
+     ],
+     "approval": {
+      "content": "off",
+      "maxRevisions": 1,
+      "sampleFeeCents": 1,
+      "slaHours": 1
+     },
+     "funding": {
+      "mode": "escrow"
+     },
+     "maxSpendPerDayCents": 1,
+     "maxSpendPerWeekCents": 1,
+     "onBudgetExhausted": "pause",
+     "cpmCents": 1,
+     "tiers": [
+      {
+       "fromViews": 1,
+       "cpmCents": 1
+      }
+     ],
+     "cpmCentsByPlatform": {
+      "key": 1
+     },
+     "cpmCentsByCountry": {
+      "key": 1
+     },
+     "countryRateBasis": "profile",
+     "budgetShareByPlatform": {
+      "key": 1
+     },
+     "referralCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+     "rights": {
+      "organicRepost": true,
+      "paidAds": true,
+      "durationDays": 1
+     },
+     "keepUpDays": 1,
+     "viewWindowDays": 1,
+     "maxClipsPerDay": 1,
+     "minClipsPerWeek": 1,
+     "minQualifyingViews": 1,
+     "maxPayoutPerPublicationCents": 1,
+     "maxPayoutPerCreatorCents": 1,
+     "publicationBonusCents": 1,
+     "creatorReferralBonusCents": 1,
+     "milestones": [
+      {
+       "views": 1,
+       "bonusCents": 1
+      }
+     ],
+     "boosts": [
+      {
+       "name": "text",
+       "startsAt": "2026-01-02T03:04:05.678Z",
+       "endsAt": "2026-01-02T03:04:05.678Z",
+       "cpmPercent": 101
+      }
+     ],
+     "pools": [
+      {
+       "name": "text",
+       "amountCents": 1,
+       "top": 1,
+       "metric": "views",
+       "period": "month"
+      }
+     ],
+     "cpmBoost": {
+      "perPaidCustomer": 1,
+      "maxPercent": 1
+     },
+     "payout": {
+      "schedule": "weekly",
+      "minimumCents": 1
+     },
+     "holdDays": 1
     },
     "brief": {
-     "key": "any"
+     "objective": "text",
+     "messaging": "text",
+     "requiredMentions": [
+      "text"
+     ],
+     "spokenMentions": [
+      "text"
+     ],
+     "hashtags": [
+      "text"
+     ],
+     "prohibitedClaims": [
+      "text"
+     ],
+     "angles": [
+      {
+       "id": "text",
+       "name": "text",
+       "hooks": [
+        "text"
+       ],
+       "beats": [
+        "text"
+       ],
+       "exampleUrls": [
+        "https://example.com/x"
+       ],
+       "cpmPercent": 1
+      }
+     ],
+     "lengthGuidance": "text",
+     "minSeconds": 1,
+     "maxSeconds": 1,
+     "aspectRatio": "9:16",
+     "editingRequirements": "text",
+     "platformNotes": {
+      "key": "text"
+     },
+     "disclosure": "text",
+     "publicationInstructions": "text",
+     "exampleUrls": [
+      "https://example.com/x"
+     ]
     },
     "presentation": {
-     "key": "any"
+     "sections": {
+      "order": [
+       "stats"
+      ],
+      "hidden": [
+       "stats"
+      ]
+     },
+     "language": "text",
+     "headline": "text",
+     "summary": "text",
+     "translations": {
+      "key": {
+       "headline": "text",
+       "summary": "text",
+       "highlights": [
+        "text"
+       ],
+       "faq": [
+        {
+         "question": "text",
+         "answer": "text"
+        }
+       ]
+      }
+     },
+     "coverUrl": "https://example.com/x",
+     "gallery": [
+      "https://example.com/x"
+     ],
+     "liveStats": [
+      "creators"
+     ],
+     "highlights": [
+      "text"
+     ],
+     "faq": [
+      {
+       "question": "text",
+       "answer": "text"
+      }
+     ],
+     "questions": [
+      {
+       "id": "text",
+       "label": "text",
+       "type": "short_text",
+       "options": [
+        "text"
+       ],
+       "required": true
+      }
+     ],
+     "welcomeMessage": "text",
+     "perks": [
+      "text"
+     ]
     },
     "currency": "text",
     "budgetCents": 1,
@@ -875,6 +1723,7 @@
    "description": "text",
    "brandId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
    "accessMode": "public",
+   "listed": true,
    "startsAt": "2026-01-02T03:04:05.678Z",
    "endsAt": "2026-01-02T03:04:05.678Z",
    "platforms": [
@@ -1070,6 +1919,8 @@
      ]
     },
     "language": "text",
+    "headline": "text",
+    "summary": "text",
     "translations": {
      "key": {
       "headline": "text",
@@ -1116,7 +1967,8 @@
     "perks": [
      "text"
     ]
-   }
+   },
+   "partial": true
   },
   "status": 200,
   "response": {
@@ -1155,6 +2007,7 @@
     "status": "draft",
     "sandbox": true,
     "accessMode": "public",
+    "listed": true,
     "startsAt": "2026-01-02T03:04:05.678Z",
     "endsAt": "2026-01-02T03:04:05.678Z",
     "platforms": [
@@ -1162,16 +2015,240 @@
     ],
     "industry": "text",
     "eligibility": {
-     "key": "any"
+     "countries": [
+      "text"
+     ],
+     "platforms": [
+      "tiktok"
+     ],
+     "minFollowers": 1,
+     "categories": [
+      "text"
+     ],
+     "requireVerifiedAccount": true,
+     "requireApproval": true,
+     "autoApprove": true,
+     "maxActiveCreators": 1
     },
     "config": {
-     "key": "any"
+     "controls": [
+      {
+       "name": "text",
+       "when": {
+        "minLevel": "new",
+        "maxLevel": "new",
+        "minFollowers": 1,
+        "maxFollowers": 1,
+        "verifiedAudience": true,
+        "countries": [
+         "text"
+        ],
+        "notCountries": [
+         "text"
+        ],
+        "audienceCountry": "text",
+        "minAudiencePercent": 1,
+        "minVerifiedViews": 1,
+        "minCompleted": 1,
+        "minApprovalRate": 1,
+        "minRating": 1.5,
+        "platforms": [
+         "tiktok"
+        ],
+        "firstClips": 1
+       },
+       "then": {
+        "application": "approve",
+        "drafts": "required",
+        "views": "auto",
+        "autoViews": 1,
+        "holdDays": 1,
+        "cpmPercent": 1,
+        "maxPayoutPerCreatorCents": 1,
+        "maxClipsPerDay": 1
+       }
+      }
+     ],
+     "approval": {
+      "content": "off",
+      "maxRevisions": 1,
+      "sampleFeeCents": 1,
+      "slaHours": 1
+     },
+     "funding": {
+      "mode": "escrow"
+     },
+     "maxSpendPerDayCents": 1,
+     "maxSpendPerWeekCents": 1,
+     "onBudgetExhausted": "pause",
+     "cpmCents": 1,
+     "tiers": [
+      {
+       "fromViews": 1,
+       "cpmCents": 1
+      }
+     ],
+     "cpmCentsByPlatform": {
+      "key": 1
+     },
+     "cpmCentsByCountry": {
+      "key": 1
+     },
+     "countryRateBasis": "profile",
+     "budgetShareByPlatform": {
+      "key": 1
+     },
+     "referralCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+     "rights": {
+      "organicRepost": true,
+      "paidAds": true,
+      "durationDays": 1
+     },
+     "keepUpDays": 1,
+     "viewWindowDays": 1,
+     "maxClipsPerDay": 1,
+     "minClipsPerWeek": 1,
+     "minQualifyingViews": 1,
+     "maxPayoutPerPublicationCents": 1,
+     "maxPayoutPerCreatorCents": 1,
+     "publicationBonusCents": 1,
+     "creatorReferralBonusCents": 1,
+     "milestones": [
+      {
+       "views": 1,
+       "bonusCents": 1
+      }
+     ],
+     "boosts": [
+      {
+       "name": "text",
+       "startsAt": "2026-01-02T03:04:05.678Z",
+       "endsAt": "2026-01-02T03:04:05.678Z",
+       "cpmPercent": 101
+      }
+     ],
+     "pools": [
+      {
+       "name": "text",
+       "amountCents": 1,
+       "top": 1,
+       "metric": "views",
+       "period": "month"
+      }
+     ],
+     "cpmBoost": {
+      "perPaidCustomer": 1,
+      "maxPercent": 1
+     },
+     "payout": {
+      "schedule": "weekly",
+      "minimumCents": 1
+     },
+     "holdDays": 1
     },
     "brief": {
-     "key": "any"
+     "objective": "text",
+     "messaging": "text",
+     "requiredMentions": [
+      "text"
+     ],
+     "spokenMentions": [
+      "text"
+     ],
+     "hashtags": [
+      "text"
+     ],
+     "prohibitedClaims": [
+      "text"
+     ],
+     "angles": [
+      {
+       "id": "text",
+       "name": "text",
+       "hooks": [
+        "text"
+       ],
+       "beats": [
+        "text"
+       ],
+       "exampleUrls": [
+        "https://example.com/x"
+       ],
+       "cpmPercent": 1
+      }
+     ],
+     "lengthGuidance": "text",
+     "minSeconds": 1,
+     "maxSeconds": 1,
+     "aspectRatio": "9:16",
+     "editingRequirements": "text",
+     "platformNotes": {
+      "key": "text"
+     },
+     "disclosure": "text",
+     "publicationInstructions": "text",
+     "exampleUrls": [
+      "https://example.com/x"
+     ]
     },
     "presentation": {
-     "key": "any"
+     "sections": {
+      "order": [
+       "stats"
+      ],
+      "hidden": [
+       "stats"
+      ]
+     },
+     "language": "text",
+     "headline": "text",
+     "summary": "text",
+     "translations": {
+      "key": {
+       "headline": "text",
+       "summary": "text",
+       "highlights": [
+        "text"
+       ],
+       "faq": [
+        {
+         "question": "text",
+         "answer": "text"
+        }
+       ]
+      }
+     },
+     "coverUrl": "https://example.com/x",
+     "gallery": [
+      "https://example.com/x"
+     ],
+     "liveStats": [
+      "creators"
+     ],
+     "highlights": [
+      "text"
+     ],
+     "faq": [
+      {
+       "question": "text",
+       "answer": "text"
+      }
+     ],
+     "questions": [
+      {
+       "id": "text",
+       "label": "text",
+       "type": "short_text",
+       "options": [
+        "text"
+       ],
+       "required": true
+      }
+     ],
+     "welcomeMessage": "text",
+     "perks": [
+      "text"
+     ]
     },
     "currency": "text",
     "budgetCents": 1,
@@ -1207,6 +2284,7 @@
     "status": "draft",
     "sandbox": true,
     "accessMode": "public",
+    "listed": true,
     "startsAt": "2026-01-02T03:04:05.678Z",
     "endsAt": "2026-01-02T03:04:05.678Z",
     "platforms": [
@@ -1214,16 +2292,240 @@
     ],
     "industry": "text",
     "eligibility": {
-     "key": "any"
+     "countries": [
+      "text"
+     ],
+     "platforms": [
+      "tiktok"
+     ],
+     "minFollowers": 1,
+     "categories": [
+      "text"
+     ],
+     "requireVerifiedAccount": true,
+     "requireApproval": true,
+     "autoApprove": true,
+     "maxActiveCreators": 1
     },
     "config": {
-     "key": "any"
+     "controls": [
+      {
+       "name": "text",
+       "when": {
+        "minLevel": "new",
+        "maxLevel": "new",
+        "minFollowers": 1,
+        "maxFollowers": 1,
+        "verifiedAudience": true,
+        "countries": [
+         "text"
+        ],
+        "notCountries": [
+         "text"
+        ],
+        "audienceCountry": "text",
+        "minAudiencePercent": 1,
+        "minVerifiedViews": 1,
+        "minCompleted": 1,
+        "minApprovalRate": 1,
+        "minRating": 1.5,
+        "platforms": [
+         "tiktok"
+        ],
+        "firstClips": 1
+       },
+       "then": {
+        "application": "approve",
+        "drafts": "required",
+        "views": "auto",
+        "autoViews": 1,
+        "holdDays": 1,
+        "cpmPercent": 1,
+        "maxPayoutPerCreatorCents": 1,
+        "maxClipsPerDay": 1
+       }
+      }
+     ],
+     "approval": {
+      "content": "off",
+      "maxRevisions": 1,
+      "sampleFeeCents": 1,
+      "slaHours": 1
+     },
+     "funding": {
+      "mode": "escrow"
+     },
+     "maxSpendPerDayCents": 1,
+     "maxSpendPerWeekCents": 1,
+     "onBudgetExhausted": "pause",
+     "cpmCents": 1,
+     "tiers": [
+      {
+       "fromViews": 1,
+       "cpmCents": 1
+      }
+     ],
+     "cpmCentsByPlatform": {
+      "key": 1
+     },
+     "cpmCentsByCountry": {
+      "key": 1
+     },
+     "countryRateBasis": "profile",
+     "budgetShareByPlatform": {
+      "key": 1
+     },
+     "referralCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+     "rights": {
+      "organicRepost": true,
+      "paidAds": true,
+      "durationDays": 1
+     },
+     "keepUpDays": 1,
+     "viewWindowDays": 1,
+     "maxClipsPerDay": 1,
+     "minClipsPerWeek": 1,
+     "minQualifyingViews": 1,
+     "maxPayoutPerPublicationCents": 1,
+     "maxPayoutPerCreatorCents": 1,
+     "publicationBonusCents": 1,
+     "creatorReferralBonusCents": 1,
+     "milestones": [
+      {
+       "views": 1,
+       "bonusCents": 1
+      }
+     ],
+     "boosts": [
+      {
+       "name": "text",
+       "startsAt": "2026-01-02T03:04:05.678Z",
+       "endsAt": "2026-01-02T03:04:05.678Z",
+       "cpmPercent": 101
+      }
+     ],
+     "pools": [
+      {
+       "name": "text",
+       "amountCents": 1,
+       "top": 1,
+       "metric": "views",
+       "period": "month"
+      }
+     ],
+     "cpmBoost": {
+      "perPaidCustomer": 1,
+      "maxPercent": 1
+     },
+     "payout": {
+      "schedule": "weekly",
+      "minimumCents": 1
+     },
+     "holdDays": 1
     },
     "brief": {
-     "key": "any"
+     "objective": "text",
+     "messaging": "text",
+     "requiredMentions": [
+      "text"
+     ],
+     "spokenMentions": [
+      "text"
+     ],
+     "hashtags": [
+      "text"
+     ],
+     "prohibitedClaims": [
+      "text"
+     ],
+     "angles": [
+      {
+       "id": "text",
+       "name": "text",
+       "hooks": [
+        "text"
+       ],
+       "beats": [
+        "text"
+       ],
+       "exampleUrls": [
+        "https://example.com/x"
+       ],
+       "cpmPercent": 1
+      }
+     ],
+     "lengthGuidance": "text",
+     "minSeconds": 1,
+     "maxSeconds": 1,
+     "aspectRatio": "9:16",
+     "editingRequirements": "text",
+     "platformNotes": {
+      "key": "text"
+     },
+     "disclosure": "text",
+     "publicationInstructions": "text",
+     "exampleUrls": [
+      "https://example.com/x"
+     ]
     },
     "presentation": {
-     "key": "any"
+     "sections": {
+      "order": [
+       "stats"
+      ],
+      "hidden": [
+       "stats"
+      ]
+     },
+     "language": "text",
+     "headline": "text",
+     "summary": "text",
+     "translations": {
+      "key": {
+       "headline": "text",
+       "summary": "text",
+       "highlights": [
+        "text"
+       ],
+       "faq": [
+        {
+         "question": "text",
+         "answer": "text"
+        }
+       ]
+      }
+     },
+     "coverUrl": "https://example.com/x",
+     "gallery": [
+      "https://example.com/x"
+     ],
+     "liveStats": [
+      "creators"
+     ],
+     "highlights": [
+      "text"
+     ],
+     "faq": [
+      {
+       "question": "text",
+       "answer": "text"
+      }
+     ],
+     "questions": [
+      {
+       "id": "text",
+       "label": "text",
+       "type": "short_text",
+       "options": [
+        "text"
+       ],
+       "required": true
+      }
+     ],
+     "welcomeMessage": "text",
+     "perks": [
+      "text"
+     ]
     },
     "currency": "text",
     "budgetCents": 1,
@@ -1421,7 +2723,120 @@
     "campaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
     "version": 1,
     "config": {
-     "key": "any"
+     "controls": [
+      {
+       "name": "text",
+       "when": {
+        "minLevel": "new",
+        "maxLevel": "new",
+        "minFollowers": 1,
+        "maxFollowers": 1,
+        "verifiedAudience": true,
+        "countries": [
+         "text"
+        ],
+        "notCountries": [
+         "text"
+        ],
+        "audienceCountry": "text",
+        "minAudiencePercent": 1,
+        "minVerifiedViews": 1,
+        "minCompleted": 1,
+        "minApprovalRate": 1,
+        "minRating": 1.5,
+        "platforms": [
+         "tiktok"
+        ],
+        "firstClips": 1
+       },
+       "then": {
+        "application": "approve",
+        "drafts": "required",
+        "views": "auto",
+        "autoViews": 1,
+        "holdDays": 1,
+        "cpmPercent": 1,
+        "maxPayoutPerCreatorCents": 1,
+        "maxClipsPerDay": 1
+       }
+      }
+     ],
+     "approval": {
+      "content": "off",
+      "maxRevisions": 1,
+      "sampleFeeCents": 1,
+      "slaHours": 1
+     },
+     "funding": {
+      "mode": "escrow"
+     },
+     "maxSpendPerDayCents": 1,
+     "maxSpendPerWeekCents": 1,
+     "onBudgetExhausted": "pause",
+     "cpmCents": 1,
+     "tiers": [
+      {
+       "fromViews": 1,
+       "cpmCents": 1
+      }
+     ],
+     "cpmCentsByPlatform": {
+      "key": 1
+     },
+     "cpmCentsByCountry": {
+      "key": 1
+     },
+     "countryRateBasis": "profile",
+     "budgetShareByPlatform": {
+      "key": 1
+     },
+     "referralCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+     "rights": {
+      "organicRepost": true,
+      "paidAds": true,
+      "durationDays": 1
+     },
+     "keepUpDays": 1,
+     "viewWindowDays": 1,
+     "maxClipsPerDay": 1,
+     "minClipsPerWeek": 1,
+     "minQualifyingViews": 1,
+     "maxPayoutPerPublicationCents": 1,
+     "maxPayoutPerCreatorCents": 1,
+     "publicationBonusCents": 1,
+     "creatorReferralBonusCents": 1,
+     "milestones": [
+      {
+       "views": 1,
+       "bonusCents": 1
+      }
+     ],
+     "boosts": [
+      {
+       "name": "text",
+       "startsAt": "2026-01-02T03:04:05.678Z",
+       "endsAt": "2026-01-02T03:04:05.678Z",
+       "cpmPercent": 101
+      }
+     ],
+     "pools": [
+      {
+       "name": "text",
+       "amountCents": 1,
+       "top": 1,
+       "metric": "views",
+       "period": "month"
+      }
+     ],
+     "cpmBoost": {
+      "perPaidCustomer": 1,
+      "maxPercent": 1
+     },
+     "payout": {
+      "schedule": "weekly",
+      "minimumCents": 1
+     },
+     "holdDays": 1
     },
     "kind": "initial",
     "changes": {
@@ -1453,7 +2868,120 @@
      "campaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
      "version": 1,
      "config": {
-      "key": "any"
+      "controls": [
+       {
+        "name": "text",
+        "when": {
+         "minLevel": "new",
+         "maxLevel": "new",
+         "minFollowers": 1,
+         "maxFollowers": 1,
+         "verifiedAudience": true,
+         "countries": [
+          "text"
+         ],
+         "notCountries": [
+          "text"
+         ],
+         "audienceCountry": "text",
+         "minAudiencePercent": 1,
+         "minVerifiedViews": 1,
+         "minCompleted": 1,
+         "minApprovalRate": 1,
+         "minRating": 1.5,
+         "platforms": [
+          "tiktok"
+         ],
+         "firstClips": 1
+        },
+        "then": {
+         "application": "approve",
+         "drafts": "required",
+         "views": "auto",
+         "autoViews": 1,
+         "holdDays": 1,
+         "cpmPercent": 1,
+         "maxPayoutPerCreatorCents": 1,
+         "maxClipsPerDay": 1
+        }
+       }
+      ],
+      "approval": {
+       "content": "off",
+       "maxRevisions": 1,
+       "sampleFeeCents": 1,
+       "slaHours": 1
+      },
+      "funding": {
+       "mode": "escrow"
+      },
+      "maxSpendPerDayCents": 1,
+      "maxSpendPerWeekCents": 1,
+      "onBudgetExhausted": "pause",
+      "cpmCents": 1,
+      "tiers": [
+       {
+        "fromViews": 1,
+        "cpmCents": 1
+       }
+      ],
+      "cpmCentsByPlatform": {
+       "key": 1
+      },
+      "cpmCentsByCountry": {
+       "key": 1
+      },
+      "countryRateBasis": "profile",
+      "budgetShareByPlatform": {
+       "key": 1
+      },
+      "referralCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+      "rights": {
+       "organicRepost": true,
+       "paidAds": true,
+       "durationDays": 1
+      },
+      "keepUpDays": 1,
+      "viewWindowDays": 1,
+      "maxClipsPerDay": 1,
+      "minClipsPerWeek": 1,
+      "minQualifyingViews": 1,
+      "maxPayoutPerPublicationCents": 1,
+      "maxPayoutPerCreatorCents": 1,
+      "publicationBonusCents": 1,
+      "creatorReferralBonusCents": 1,
+      "milestones": [
+       {
+        "views": 1,
+        "bonusCents": 1
+       }
+      ],
+      "boosts": [
+       {
+        "name": "text",
+        "startsAt": "2026-01-02T03:04:05.678Z",
+        "endsAt": "2026-01-02T03:04:05.678Z",
+        "cpmPercent": 101
+       }
+      ],
+      "pools": [
+       {
+        "name": "text",
+        "amountCents": 1,
+        "top": 1,
+        "metric": "views",
+        "period": "month"
+       }
+      ],
+      "cpmBoost": {
+       "perPaidCustomer": 1,
+       "maxPercent": 1
+      },
+      "payout": {
+       "schedule": "weekly",
+       "minimumCents": 1
+      },
+      "holdDays": 1
      },
      "kind": "initial",
      "changes": {
@@ -1492,6 +3020,7 @@
     "status": "draft",
     "sandbox": true,
     "accessMode": "public",
+    "listed": true,
     "startsAt": "2026-01-02T03:04:05.678Z",
     "endsAt": "2026-01-02T03:04:05.678Z",
     "platforms": [
@@ -1499,16 +3028,240 @@
     ],
     "industry": "text",
     "eligibility": {
-     "key": "any"
+     "countries": [
+      "text"
+     ],
+     "platforms": [
+      "tiktok"
+     ],
+     "minFollowers": 1,
+     "categories": [
+      "text"
+     ],
+     "requireVerifiedAccount": true,
+     "requireApproval": true,
+     "autoApprove": true,
+     "maxActiveCreators": 1
     },
     "config": {
-     "key": "any"
+     "controls": [
+      {
+       "name": "text",
+       "when": {
+        "minLevel": "new",
+        "maxLevel": "new",
+        "minFollowers": 1,
+        "maxFollowers": 1,
+        "verifiedAudience": true,
+        "countries": [
+         "text"
+        ],
+        "notCountries": [
+         "text"
+        ],
+        "audienceCountry": "text",
+        "minAudiencePercent": 1,
+        "minVerifiedViews": 1,
+        "minCompleted": 1,
+        "minApprovalRate": 1,
+        "minRating": 1.5,
+        "platforms": [
+         "tiktok"
+        ],
+        "firstClips": 1
+       },
+       "then": {
+        "application": "approve",
+        "drafts": "required",
+        "views": "auto",
+        "autoViews": 1,
+        "holdDays": 1,
+        "cpmPercent": 1,
+        "maxPayoutPerCreatorCents": 1,
+        "maxClipsPerDay": 1
+       }
+      }
+     ],
+     "approval": {
+      "content": "off",
+      "maxRevisions": 1,
+      "sampleFeeCents": 1,
+      "slaHours": 1
+     },
+     "funding": {
+      "mode": "escrow"
+     },
+     "maxSpendPerDayCents": 1,
+     "maxSpendPerWeekCents": 1,
+     "onBudgetExhausted": "pause",
+     "cpmCents": 1,
+     "tiers": [
+      {
+       "fromViews": 1,
+       "cpmCents": 1
+      }
+     ],
+     "cpmCentsByPlatform": {
+      "key": 1
+     },
+     "cpmCentsByCountry": {
+      "key": 1
+     },
+     "countryRateBasis": "profile",
+     "budgetShareByPlatform": {
+      "key": 1
+     },
+     "referralCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+     "rights": {
+      "organicRepost": true,
+      "paidAds": true,
+      "durationDays": 1
+     },
+     "keepUpDays": 1,
+     "viewWindowDays": 1,
+     "maxClipsPerDay": 1,
+     "minClipsPerWeek": 1,
+     "minQualifyingViews": 1,
+     "maxPayoutPerPublicationCents": 1,
+     "maxPayoutPerCreatorCents": 1,
+     "publicationBonusCents": 1,
+     "creatorReferralBonusCents": 1,
+     "milestones": [
+      {
+       "views": 1,
+       "bonusCents": 1
+      }
+     ],
+     "boosts": [
+      {
+       "name": "text",
+       "startsAt": "2026-01-02T03:04:05.678Z",
+       "endsAt": "2026-01-02T03:04:05.678Z",
+       "cpmPercent": 101
+      }
+     ],
+     "pools": [
+      {
+       "name": "text",
+       "amountCents": 1,
+       "top": 1,
+       "metric": "views",
+       "period": "month"
+      }
+     ],
+     "cpmBoost": {
+      "perPaidCustomer": 1,
+      "maxPercent": 1
+     },
+     "payout": {
+      "schedule": "weekly",
+      "minimumCents": 1
+     },
+     "holdDays": 1
     },
     "brief": {
-     "key": "any"
+     "objective": "text",
+     "messaging": "text",
+     "requiredMentions": [
+      "text"
+     ],
+     "spokenMentions": [
+      "text"
+     ],
+     "hashtags": [
+      "text"
+     ],
+     "prohibitedClaims": [
+      "text"
+     ],
+     "angles": [
+      {
+       "id": "text",
+       "name": "text",
+       "hooks": [
+        "text"
+       ],
+       "beats": [
+        "text"
+       ],
+       "exampleUrls": [
+        "https://example.com/x"
+       ],
+       "cpmPercent": 1
+      }
+     ],
+     "lengthGuidance": "text",
+     "minSeconds": 1,
+     "maxSeconds": 1,
+     "aspectRatio": "9:16",
+     "editingRequirements": "text",
+     "platformNotes": {
+      "key": "text"
+     },
+     "disclosure": "text",
+     "publicationInstructions": "text",
+     "exampleUrls": [
+      "https://example.com/x"
+     ]
     },
     "presentation": {
-     "key": "any"
+     "sections": {
+      "order": [
+       "stats"
+      ],
+      "hidden": [
+       "stats"
+      ]
+     },
+     "language": "text",
+     "headline": "text",
+     "summary": "text",
+     "translations": {
+      "key": {
+       "headline": "text",
+       "summary": "text",
+       "highlights": [
+        "text"
+       ],
+       "faq": [
+        {
+         "question": "text",
+         "answer": "text"
+        }
+       ]
+      }
+     },
+     "coverUrl": "https://example.com/x",
+     "gallery": [
+      "https://example.com/x"
+     ],
+     "liveStats": [
+      "creators"
+     ],
+     "highlights": [
+      "text"
+     ],
+     "faq": [
+      {
+       "question": "text",
+       "answer": "text"
+      }
+     ],
+     "questions": [
+      {
+       "id": "text",
+       "label": "text",
+       "type": "short_text",
+       "options": [
+        "text"
+       ],
+       "required": true
+      }
+     ],
+     "welcomeMessage": "text",
+     "perks": [
+      "text"
+     ]
     },
     "currency": "text",
     "budgetCents": 1,
@@ -1546,6 +3299,7 @@
     "status": "draft",
     "sandbox": true,
     "accessMode": "public",
+    "listed": true,
     "startsAt": "2026-01-02T03:04:05.678Z",
     "endsAt": "2026-01-02T03:04:05.678Z",
     "platforms": [
@@ -1553,16 +3307,240 @@
     ],
     "industry": "text",
     "eligibility": {
-     "key": "any"
+     "countries": [
+      "text"
+     ],
+     "platforms": [
+      "tiktok"
+     ],
+     "minFollowers": 1,
+     "categories": [
+      "text"
+     ],
+     "requireVerifiedAccount": true,
+     "requireApproval": true,
+     "autoApprove": true,
+     "maxActiveCreators": 1
     },
     "config": {
-     "key": "any"
+     "controls": [
+      {
+       "name": "text",
+       "when": {
+        "minLevel": "new",
+        "maxLevel": "new",
+        "minFollowers": 1,
+        "maxFollowers": 1,
+        "verifiedAudience": true,
+        "countries": [
+         "text"
+        ],
+        "notCountries": [
+         "text"
+        ],
+        "audienceCountry": "text",
+        "minAudiencePercent": 1,
+        "minVerifiedViews": 1,
+        "minCompleted": 1,
+        "minApprovalRate": 1,
+        "minRating": 1.5,
+        "platforms": [
+         "tiktok"
+        ],
+        "firstClips": 1
+       },
+       "then": {
+        "application": "approve",
+        "drafts": "required",
+        "views": "auto",
+        "autoViews": 1,
+        "holdDays": 1,
+        "cpmPercent": 1,
+        "maxPayoutPerCreatorCents": 1,
+        "maxClipsPerDay": 1
+       }
+      }
+     ],
+     "approval": {
+      "content": "off",
+      "maxRevisions": 1,
+      "sampleFeeCents": 1,
+      "slaHours": 1
+     },
+     "funding": {
+      "mode": "escrow"
+     },
+     "maxSpendPerDayCents": 1,
+     "maxSpendPerWeekCents": 1,
+     "onBudgetExhausted": "pause",
+     "cpmCents": 1,
+     "tiers": [
+      {
+       "fromViews": 1,
+       "cpmCents": 1
+      }
+     ],
+     "cpmCentsByPlatform": {
+      "key": 1
+     },
+     "cpmCentsByCountry": {
+      "key": 1
+     },
+     "countryRateBasis": "profile",
+     "budgetShareByPlatform": {
+      "key": 1
+     },
+     "referralCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+     "rights": {
+      "organicRepost": true,
+      "paidAds": true,
+      "durationDays": 1
+     },
+     "keepUpDays": 1,
+     "viewWindowDays": 1,
+     "maxClipsPerDay": 1,
+     "minClipsPerWeek": 1,
+     "minQualifyingViews": 1,
+     "maxPayoutPerPublicationCents": 1,
+     "maxPayoutPerCreatorCents": 1,
+     "publicationBonusCents": 1,
+     "creatorReferralBonusCents": 1,
+     "milestones": [
+      {
+       "views": 1,
+       "bonusCents": 1
+      }
+     ],
+     "boosts": [
+      {
+       "name": "text",
+       "startsAt": "2026-01-02T03:04:05.678Z",
+       "endsAt": "2026-01-02T03:04:05.678Z",
+       "cpmPercent": 101
+      }
+     ],
+     "pools": [
+      {
+       "name": "text",
+       "amountCents": 1,
+       "top": 1,
+       "metric": "views",
+       "period": "month"
+      }
+     ],
+     "cpmBoost": {
+      "perPaidCustomer": 1,
+      "maxPercent": 1
+     },
+     "payout": {
+      "schedule": "weekly",
+      "minimumCents": 1
+     },
+     "holdDays": 1
     },
     "brief": {
-     "key": "any"
+     "objective": "text",
+     "messaging": "text",
+     "requiredMentions": [
+      "text"
+     ],
+     "spokenMentions": [
+      "text"
+     ],
+     "hashtags": [
+      "text"
+     ],
+     "prohibitedClaims": [
+      "text"
+     ],
+     "angles": [
+      {
+       "id": "text",
+       "name": "text",
+       "hooks": [
+        "text"
+       ],
+       "beats": [
+        "text"
+       ],
+       "exampleUrls": [
+        "https://example.com/x"
+       ],
+       "cpmPercent": 1
+      }
+     ],
+     "lengthGuidance": "text",
+     "minSeconds": 1,
+     "maxSeconds": 1,
+     "aspectRatio": "9:16",
+     "editingRequirements": "text",
+     "platformNotes": {
+      "key": "text"
+     },
+     "disclosure": "text",
+     "publicationInstructions": "text",
+     "exampleUrls": [
+      "https://example.com/x"
+     ]
     },
     "presentation": {
-     "key": "any"
+     "sections": {
+      "order": [
+       "stats"
+      ],
+      "hidden": [
+       "stats"
+      ]
+     },
+     "language": "text",
+     "headline": "text",
+     "summary": "text",
+     "translations": {
+      "key": {
+       "headline": "text",
+       "summary": "text",
+       "highlights": [
+        "text"
+       ],
+       "faq": [
+        {
+         "question": "text",
+         "answer": "text"
+        }
+       ]
+      }
+     },
+     "coverUrl": "https://example.com/x",
+     "gallery": [
+      "https://example.com/x"
+     ],
+     "liveStats": [
+      "creators"
+     ],
+     "highlights": [
+      "text"
+     ],
+     "faq": [
+      {
+       "question": "text",
+       "answer": "text"
+      }
+     ],
+     "questions": [
+      {
+       "id": "text",
+       "label": "text",
+       "type": "short_text",
+       "options": [
+        "text"
+       ],
+       "required": true
+      }
+     ],
+     "welcomeMessage": "text",
+     "perks": [
+      "text"
+     ]
     },
     "currency": "text",
     "budgetCents": 1,
@@ -1598,6 +3576,7 @@
     "status": "draft",
     "sandbox": true,
     "accessMode": "public",
+    "listed": true,
     "startsAt": "2026-01-02T03:04:05.678Z",
     "endsAt": "2026-01-02T03:04:05.678Z",
     "platforms": [
@@ -1605,16 +3584,240 @@
     ],
     "industry": "text",
     "eligibility": {
-     "key": "any"
+     "countries": [
+      "text"
+     ],
+     "platforms": [
+      "tiktok"
+     ],
+     "minFollowers": 1,
+     "categories": [
+      "text"
+     ],
+     "requireVerifiedAccount": true,
+     "requireApproval": true,
+     "autoApprove": true,
+     "maxActiveCreators": 1
     },
     "config": {
-     "key": "any"
+     "controls": [
+      {
+       "name": "text",
+       "when": {
+        "minLevel": "new",
+        "maxLevel": "new",
+        "minFollowers": 1,
+        "maxFollowers": 1,
+        "verifiedAudience": true,
+        "countries": [
+         "text"
+        ],
+        "notCountries": [
+         "text"
+        ],
+        "audienceCountry": "text",
+        "minAudiencePercent": 1,
+        "minVerifiedViews": 1,
+        "minCompleted": 1,
+        "minApprovalRate": 1,
+        "minRating": 1.5,
+        "platforms": [
+         "tiktok"
+        ],
+        "firstClips": 1
+       },
+       "then": {
+        "application": "approve",
+        "drafts": "required",
+        "views": "auto",
+        "autoViews": 1,
+        "holdDays": 1,
+        "cpmPercent": 1,
+        "maxPayoutPerCreatorCents": 1,
+        "maxClipsPerDay": 1
+       }
+      }
+     ],
+     "approval": {
+      "content": "off",
+      "maxRevisions": 1,
+      "sampleFeeCents": 1,
+      "slaHours": 1
+     },
+     "funding": {
+      "mode": "escrow"
+     },
+     "maxSpendPerDayCents": 1,
+     "maxSpendPerWeekCents": 1,
+     "onBudgetExhausted": "pause",
+     "cpmCents": 1,
+     "tiers": [
+      {
+       "fromViews": 1,
+       "cpmCents": 1
+      }
+     ],
+     "cpmCentsByPlatform": {
+      "key": 1
+     },
+     "cpmCentsByCountry": {
+      "key": 1
+     },
+     "countryRateBasis": "profile",
+     "budgetShareByPlatform": {
+      "key": 1
+     },
+     "referralCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+     "rights": {
+      "organicRepost": true,
+      "paidAds": true,
+      "durationDays": 1
+     },
+     "keepUpDays": 1,
+     "viewWindowDays": 1,
+     "maxClipsPerDay": 1,
+     "minClipsPerWeek": 1,
+     "minQualifyingViews": 1,
+     "maxPayoutPerPublicationCents": 1,
+     "maxPayoutPerCreatorCents": 1,
+     "publicationBonusCents": 1,
+     "creatorReferralBonusCents": 1,
+     "milestones": [
+      {
+       "views": 1,
+       "bonusCents": 1
+      }
+     ],
+     "boosts": [
+      {
+       "name": "text",
+       "startsAt": "2026-01-02T03:04:05.678Z",
+       "endsAt": "2026-01-02T03:04:05.678Z",
+       "cpmPercent": 101
+      }
+     ],
+     "pools": [
+      {
+       "name": "text",
+       "amountCents": 1,
+       "top": 1,
+       "metric": "views",
+       "period": "month"
+      }
+     ],
+     "cpmBoost": {
+      "perPaidCustomer": 1,
+      "maxPercent": 1
+     },
+     "payout": {
+      "schedule": "weekly",
+      "minimumCents": 1
+     },
+     "holdDays": 1
     },
     "brief": {
-     "key": "any"
+     "objective": "text",
+     "messaging": "text",
+     "requiredMentions": [
+      "text"
+     ],
+     "spokenMentions": [
+      "text"
+     ],
+     "hashtags": [
+      "text"
+     ],
+     "prohibitedClaims": [
+      "text"
+     ],
+     "angles": [
+      {
+       "id": "text",
+       "name": "text",
+       "hooks": [
+        "text"
+       ],
+       "beats": [
+        "text"
+       ],
+       "exampleUrls": [
+        "https://example.com/x"
+       ],
+       "cpmPercent": 1
+      }
+     ],
+     "lengthGuidance": "text",
+     "minSeconds": 1,
+     "maxSeconds": 1,
+     "aspectRatio": "9:16",
+     "editingRequirements": "text",
+     "platformNotes": {
+      "key": "text"
+     },
+     "disclosure": "text",
+     "publicationInstructions": "text",
+     "exampleUrls": [
+      "https://example.com/x"
+     ]
     },
     "presentation": {
-     "key": "any"
+     "sections": {
+      "order": [
+       "stats"
+      ],
+      "hidden": [
+       "stats"
+      ]
+     },
+     "language": "text",
+     "headline": "text",
+     "summary": "text",
+     "translations": {
+      "key": {
+       "headline": "text",
+       "summary": "text",
+       "highlights": [
+        "text"
+       ],
+       "faq": [
+        {
+         "question": "text",
+         "answer": "text"
+        }
+       ]
+      }
+     },
+     "coverUrl": "https://example.com/x",
+     "gallery": [
+      "https://example.com/x"
+     ],
+     "liveStats": [
+      "creators"
+     ],
+     "highlights": [
+      "text"
+     ],
+     "faq": [
+      {
+       "question": "text",
+       "answer": "text"
+      }
+     ],
+     "questions": [
+      {
+       "id": "text",
+       "label": "text",
+       "type": "short_text",
+       "options": [
+        "text"
+       ],
+       "required": true
+      }
+     ],
+     "welcomeMessage": "text",
+     "perks": [
+      "text"
+     ]
     },
     "currency": "text",
     "budgetCents": 1,
@@ -1652,6 +3855,7 @@
     "status": "draft",
     "sandbox": true,
     "accessMode": "public",
+    "listed": true,
     "startsAt": "2026-01-02T03:04:05.678Z",
     "endsAt": "2026-01-02T03:04:05.678Z",
     "platforms": [
@@ -1659,16 +3863,240 @@
     ],
     "industry": "text",
     "eligibility": {
-     "key": "any"
+     "countries": [
+      "text"
+     ],
+     "platforms": [
+      "tiktok"
+     ],
+     "minFollowers": 1,
+     "categories": [
+      "text"
+     ],
+     "requireVerifiedAccount": true,
+     "requireApproval": true,
+     "autoApprove": true,
+     "maxActiveCreators": 1
     },
     "config": {
-     "key": "any"
+     "controls": [
+      {
+       "name": "text",
+       "when": {
+        "minLevel": "new",
+        "maxLevel": "new",
+        "minFollowers": 1,
+        "maxFollowers": 1,
+        "verifiedAudience": true,
+        "countries": [
+         "text"
+        ],
+        "notCountries": [
+         "text"
+        ],
+        "audienceCountry": "text",
+        "minAudiencePercent": 1,
+        "minVerifiedViews": 1,
+        "minCompleted": 1,
+        "minApprovalRate": 1,
+        "minRating": 1.5,
+        "platforms": [
+         "tiktok"
+        ],
+        "firstClips": 1
+       },
+       "then": {
+        "application": "approve",
+        "drafts": "required",
+        "views": "auto",
+        "autoViews": 1,
+        "holdDays": 1,
+        "cpmPercent": 1,
+        "maxPayoutPerCreatorCents": 1,
+        "maxClipsPerDay": 1
+       }
+      }
+     ],
+     "approval": {
+      "content": "off",
+      "maxRevisions": 1,
+      "sampleFeeCents": 1,
+      "slaHours": 1
+     },
+     "funding": {
+      "mode": "escrow"
+     },
+     "maxSpendPerDayCents": 1,
+     "maxSpendPerWeekCents": 1,
+     "onBudgetExhausted": "pause",
+     "cpmCents": 1,
+     "tiers": [
+      {
+       "fromViews": 1,
+       "cpmCents": 1
+      }
+     ],
+     "cpmCentsByPlatform": {
+      "key": 1
+     },
+     "cpmCentsByCountry": {
+      "key": 1
+     },
+     "countryRateBasis": "profile",
+     "budgetShareByPlatform": {
+      "key": 1
+     },
+     "referralCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+     "rights": {
+      "organicRepost": true,
+      "paidAds": true,
+      "durationDays": 1
+     },
+     "keepUpDays": 1,
+     "viewWindowDays": 1,
+     "maxClipsPerDay": 1,
+     "minClipsPerWeek": 1,
+     "minQualifyingViews": 1,
+     "maxPayoutPerPublicationCents": 1,
+     "maxPayoutPerCreatorCents": 1,
+     "publicationBonusCents": 1,
+     "creatorReferralBonusCents": 1,
+     "milestones": [
+      {
+       "views": 1,
+       "bonusCents": 1
+      }
+     ],
+     "boosts": [
+      {
+       "name": "text",
+       "startsAt": "2026-01-02T03:04:05.678Z",
+       "endsAt": "2026-01-02T03:04:05.678Z",
+       "cpmPercent": 101
+      }
+     ],
+     "pools": [
+      {
+       "name": "text",
+       "amountCents": 1,
+       "top": 1,
+       "metric": "views",
+       "period": "month"
+      }
+     ],
+     "cpmBoost": {
+      "perPaidCustomer": 1,
+      "maxPercent": 1
+     },
+     "payout": {
+      "schedule": "weekly",
+      "minimumCents": 1
+     },
+     "holdDays": 1
     },
     "brief": {
-     "key": "any"
+     "objective": "text",
+     "messaging": "text",
+     "requiredMentions": [
+      "text"
+     ],
+     "spokenMentions": [
+      "text"
+     ],
+     "hashtags": [
+      "text"
+     ],
+     "prohibitedClaims": [
+      "text"
+     ],
+     "angles": [
+      {
+       "id": "text",
+       "name": "text",
+       "hooks": [
+        "text"
+       ],
+       "beats": [
+        "text"
+       ],
+       "exampleUrls": [
+        "https://example.com/x"
+       ],
+       "cpmPercent": 1
+      }
+     ],
+     "lengthGuidance": "text",
+     "minSeconds": 1,
+     "maxSeconds": 1,
+     "aspectRatio": "9:16",
+     "editingRequirements": "text",
+     "platformNotes": {
+      "key": "text"
+     },
+     "disclosure": "text",
+     "publicationInstructions": "text",
+     "exampleUrls": [
+      "https://example.com/x"
+     ]
     },
     "presentation": {
-     "key": "any"
+     "sections": {
+      "order": [
+       "stats"
+      ],
+      "hidden": [
+       "stats"
+      ]
+     },
+     "language": "text",
+     "headline": "text",
+     "summary": "text",
+     "translations": {
+      "key": {
+       "headline": "text",
+       "summary": "text",
+       "highlights": [
+        "text"
+       ],
+       "faq": [
+        {
+         "question": "text",
+         "answer": "text"
+        }
+       ]
+      }
+     },
+     "coverUrl": "https://example.com/x",
+     "gallery": [
+      "https://example.com/x"
+     ],
+     "liveStats": [
+      "creators"
+     ],
+     "highlights": [
+      "text"
+     ],
+     "faq": [
+      {
+       "question": "text",
+       "answer": "text"
+      }
+     ],
+     "questions": [
+      {
+       "id": "text",
+       "label": "text",
+       "type": "short_text",
+       "options": [
+        "text"
+       ],
+       "required": true
+      }
+     ],
+     "welcomeMessage": "text",
+     "perks": [
+      "text"
+     ]
     },
     "currency": "text",
     "budgetCents": 1,
@@ -1685,6 +4113,13 @@
      "refundedCents": 1,
      "route": "original_payment_method",
      "reservedCents": 1,
+     "refunds": [
+      {
+       "providerRefundId": "text",
+       "status": "text",
+       "amountCents": 1
+      }
+     ],
      "error": "text"
     }
    }
@@ -1712,6 +4147,7 @@
     "status": "draft",
     "sandbox": true,
     "accessMode": "public",
+    "listed": true,
     "startsAt": "2026-01-02T03:04:05.678Z",
     "endsAt": "2026-01-02T03:04:05.678Z",
     "platforms": [
@@ -1719,16 +4155,240 @@
     ],
     "industry": "text",
     "eligibility": {
-     "key": "any"
+     "countries": [
+      "text"
+     ],
+     "platforms": [
+      "tiktok"
+     ],
+     "minFollowers": 1,
+     "categories": [
+      "text"
+     ],
+     "requireVerifiedAccount": true,
+     "requireApproval": true,
+     "autoApprove": true,
+     "maxActiveCreators": 1
     },
     "config": {
-     "key": "any"
+     "controls": [
+      {
+       "name": "text",
+       "when": {
+        "minLevel": "new",
+        "maxLevel": "new",
+        "minFollowers": 1,
+        "maxFollowers": 1,
+        "verifiedAudience": true,
+        "countries": [
+         "text"
+        ],
+        "notCountries": [
+         "text"
+        ],
+        "audienceCountry": "text",
+        "minAudiencePercent": 1,
+        "minVerifiedViews": 1,
+        "minCompleted": 1,
+        "minApprovalRate": 1,
+        "minRating": 1.5,
+        "platforms": [
+         "tiktok"
+        ],
+        "firstClips": 1
+       },
+       "then": {
+        "application": "approve",
+        "drafts": "required",
+        "views": "auto",
+        "autoViews": 1,
+        "holdDays": 1,
+        "cpmPercent": 1,
+        "maxPayoutPerCreatorCents": 1,
+        "maxClipsPerDay": 1
+       }
+      }
+     ],
+     "approval": {
+      "content": "off",
+      "maxRevisions": 1,
+      "sampleFeeCents": 1,
+      "slaHours": 1
+     },
+     "funding": {
+      "mode": "escrow"
+     },
+     "maxSpendPerDayCents": 1,
+     "maxSpendPerWeekCents": 1,
+     "onBudgetExhausted": "pause",
+     "cpmCents": 1,
+     "tiers": [
+      {
+       "fromViews": 1,
+       "cpmCents": 1
+      }
+     ],
+     "cpmCentsByPlatform": {
+      "key": 1
+     },
+     "cpmCentsByCountry": {
+      "key": 1
+     },
+     "countryRateBasis": "profile",
+     "budgetShareByPlatform": {
+      "key": 1
+     },
+     "referralCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+     "rights": {
+      "organicRepost": true,
+      "paidAds": true,
+      "durationDays": 1
+     },
+     "keepUpDays": 1,
+     "viewWindowDays": 1,
+     "maxClipsPerDay": 1,
+     "minClipsPerWeek": 1,
+     "minQualifyingViews": 1,
+     "maxPayoutPerPublicationCents": 1,
+     "maxPayoutPerCreatorCents": 1,
+     "publicationBonusCents": 1,
+     "creatorReferralBonusCents": 1,
+     "milestones": [
+      {
+       "views": 1,
+       "bonusCents": 1
+      }
+     ],
+     "boosts": [
+      {
+       "name": "text",
+       "startsAt": "2026-01-02T03:04:05.678Z",
+       "endsAt": "2026-01-02T03:04:05.678Z",
+       "cpmPercent": 101
+      }
+     ],
+     "pools": [
+      {
+       "name": "text",
+       "amountCents": 1,
+       "top": 1,
+       "metric": "views",
+       "period": "month"
+      }
+     ],
+     "cpmBoost": {
+      "perPaidCustomer": 1,
+      "maxPercent": 1
+     },
+     "payout": {
+      "schedule": "weekly",
+      "minimumCents": 1
+     },
+     "holdDays": 1
     },
     "brief": {
-     "key": "any"
+     "objective": "text",
+     "messaging": "text",
+     "requiredMentions": [
+      "text"
+     ],
+     "spokenMentions": [
+      "text"
+     ],
+     "hashtags": [
+      "text"
+     ],
+     "prohibitedClaims": [
+      "text"
+     ],
+     "angles": [
+      {
+       "id": "text",
+       "name": "text",
+       "hooks": [
+        "text"
+       ],
+       "beats": [
+        "text"
+       ],
+       "exampleUrls": [
+        "https://example.com/x"
+       ],
+       "cpmPercent": 1
+      }
+     ],
+     "lengthGuidance": "text",
+     "minSeconds": 1,
+     "maxSeconds": 1,
+     "aspectRatio": "9:16",
+     "editingRequirements": "text",
+     "platformNotes": {
+      "key": "text"
+     },
+     "disclosure": "text",
+     "publicationInstructions": "text",
+     "exampleUrls": [
+      "https://example.com/x"
+     ]
     },
     "presentation": {
-     "key": "any"
+     "sections": {
+      "order": [
+       "stats"
+      ],
+      "hidden": [
+       "stats"
+      ]
+     },
+     "language": "text",
+     "headline": "text",
+     "summary": "text",
+     "translations": {
+      "key": {
+       "headline": "text",
+       "summary": "text",
+       "highlights": [
+        "text"
+       ],
+       "faq": [
+        {
+         "question": "text",
+         "answer": "text"
+        }
+       ]
+      }
+     },
+     "coverUrl": "https://example.com/x",
+     "gallery": [
+      "https://example.com/x"
+     ],
+     "liveStats": [
+      "creators"
+     ],
+     "highlights": [
+      "text"
+     ],
+     "faq": [
+      {
+       "question": "text",
+       "answer": "text"
+      }
+     ],
+     "questions": [
+      {
+       "id": "text",
+       "label": "text",
+       "type": "short_text",
+       "options": [
+        "text"
+       ],
+       "required": true
+      }
+     ],
+     "welcomeMessage": "text",
+     "perks": [
+      "text"
+     ]
     },
     "currency": "text",
     "budgetCents": 1,
@@ -1764,6 +4424,7 @@
     "status": "draft",
     "sandbox": true,
     "accessMode": "public",
+    "listed": true,
     "startsAt": "2026-01-02T03:04:05.678Z",
     "endsAt": "2026-01-02T03:04:05.678Z",
     "platforms": [
@@ -1771,16 +4432,240 @@
     ],
     "industry": "text",
     "eligibility": {
-     "key": "any"
+     "countries": [
+      "text"
+     ],
+     "platforms": [
+      "tiktok"
+     ],
+     "minFollowers": 1,
+     "categories": [
+      "text"
+     ],
+     "requireVerifiedAccount": true,
+     "requireApproval": true,
+     "autoApprove": true,
+     "maxActiveCreators": 1
     },
     "config": {
-     "key": "any"
+     "controls": [
+      {
+       "name": "text",
+       "when": {
+        "minLevel": "new",
+        "maxLevel": "new",
+        "minFollowers": 1,
+        "maxFollowers": 1,
+        "verifiedAudience": true,
+        "countries": [
+         "text"
+        ],
+        "notCountries": [
+         "text"
+        ],
+        "audienceCountry": "text",
+        "minAudiencePercent": 1,
+        "minVerifiedViews": 1,
+        "minCompleted": 1,
+        "minApprovalRate": 1,
+        "minRating": 1.5,
+        "platforms": [
+         "tiktok"
+        ],
+        "firstClips": 1
+       },
+       "then": {
+        "application": "approve",
+        "drafts": "required",
+        "views": "auto",
+        "autoViews": 1,
+        "holdDays": 1,
+        "cpmPercent": 1,
+        "maxPayoutPerCreatorCents": 1,
+        "maxClipsPerDay": 1
+       }
+      }
+     ],
+     "approval": {
+      "content": "off",
+      "maxRevisions": 1,
+      "sampleFeeCents": 1,
+      "slaHours": 1
+     },
+     "funding": {
+      "mode": "escrow"
+     },
+     "maxSpendPerDayCents": 1,
+     "maxSpendPerWeekCents": 1,
+     "onBudgetExhausted": "pause",
+     "cpmCents": 1,
+     "tiers": [
+      {
+       "fromViews": 1,
+       "cpmCents": 1
+      }
+     ],
+     "cpmCentsByPlatform": {
+      "key": 1
+     },
+     "cpmCentsByCountry": {
+      "key": 1
+     },
+     "countryRateBasis": "profile",
+     "budgetShareByPlatform": {
+      "key": 1
+     },
+     "referralCampaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
+     "rights": {
+      "organicRepost": true,
+      "paidAds": true,
+      "durationDays": 1
+     },
+     "keepUpDays": 1,
+     "viewWindowDays": 1,
+     "maxClipsPerDay": 1,
+     "minClipsPerWeek": 1,
+     "minQualifyingViews": 1,
+     "maxPayoutPerPublicationCents": 1,
+     "maxPayoutPerCreatorCents": 1,
+     "publicationBonusCents": 1,
+     "creatorReferralBonusCents": 1,
+     "milestones": [
+      {
+       "views": 1,
+       "bonusCents": 1
+      }
+     ],
+     "boosts": [
+      {
+       "name": "text",
+       "startsAt": "2026-01-02T03:04:05.678Z",
+       "endsAt": "2026-01-02T03:04:05.678Z",
+       "cpmPercent": 101
+      }
+     ],
+     "pools": [
+      {
+       "name": "text",
+       "amountCents": 1,
+       "top": 1,
+       "metric": "views",
+       "period": "month"
+      }
+     ],
+     "cpmBoost": {
+      "perPaidCustomer": 1,
+      "maxPercent": 1
+     },
+     "payout": {
+      "schedule": "weekly",
+      "minimumCents": 1
+     },
+     "holdDays": 1
     },
     "brief": {
-     "key": "any"
+     "objective": "text",
+     "messaging": "text",
+     "requiredMentions": [
+      "text"
+     ],
+     "spokenMentions": [
+      "text"
+     ],
+     "hashtags": [
+      "text"
+     ],
+     "prohibitedClaims": [
+      "text"
+     ],
+     "angles": [
+      {
+       "id": "text",
+       "name": "text",
+       "hooks": [
+        "text"
+       ],
+       "beats": [
+        "text"
+       ],
+       "exampleUrls": [
+        "https://example.com/x"
+       ],
+       "cpmPercent": 1
+      }
+     ],
+     "lengthGuidance": "text",
+     "minSeconds": 1,
+     "maxSeconds": 1,
+     "aspectRatio": "9:16",
+     "editingRequirements": "text",
+     "platformNotes": {
+      "key": "text"
+     },
+     "disclosure": "text",
+     "publicationInstructions": "text",
+     "exampleUrls": [
+      "https://example.com/x"
+     ]
     },
     "presentation": {
-     "key": "any"
+     "sections": {
+      "order": [
+       "stats"
+      ],
+      "hidden": [
+       "stats"
+      ]
+     },
+     "language": "text",
+     "headline": "text",
+     "summary": "text",
+     "translations": {
+      "key": {
+       "headline": "text",
+       "summary": "text",
+       "highlights": [
+        "text"
+       ],
+       "faq": [
+        {
+         "question": "text",
+         "answer": "text"
+        }
+       ]
+      }
+     },
+     "coverUrl": "https://example.com/x",
+     "gallery": [
+      "https://example.com/x"
+     ],
+     "liveStats": [
+      "creators"
+     ],
+     "highlights": [
+      "text"
+     ],
+     "faq": [
+      {
+       "question": "text",
+       "answer": "text"
+      }
+     ],
+     "questions": [
+      {
+       "id": "text",
+       "label": "text",
+       "type": "short_text",
+       "options": [
+        "text"
+       ],
+       "required": true
+      }
+     ],
+     "welcomeMessage": "text",
+     "perks": [
+      "text"
+     ]
     },
     "currency": "text",
     "budgetCents": 1,
@@ -1816,6 +4701,8 @@
      ]
     },
     "language": "text",
+    "headline": "text",
+    "summary": "text",
     "translations": {
      "key": {
       "headline": "text",
@@ -1882,6 +4769,8 @@
     ]
    },
    "language": "text",
+   "headline": "text",
+   "summary": "text",
    "translations": {
     "key": {
      "headline": "text",
@@ -1941,6 +4830,8 @@
      ]
     },
     "language": "text",
+    "headline": "text",
+    "summary": "text",
     "translations": {
      "key": {
       "headline": "text",
@@ -2100,7 +4991,7 @@
       ],
       "source": "text",
       "compensationOverride": {
-       "key": "any"
+       "key": "text"
       },
       "referralParticipantId": "text",
       "referralCode": "text",
@@ -2181,7 +5072,7 @@
     ],
     "source": "text",
     "compensationOverride": {
-     "key": "any"
+     "key": "text"
     },
     "referralParticipantId": "text",
     "referralCode": "text",
@@ -2228,7 +5119,7 @@
     ],
     "source": "text",
     "compensationOverride": {
-     "key": "any"
+     "key": "text"
     },
     "referralParticipantId": "text",
     "referralCode": "text",
@@ -2274,7 +5165,7 @@
     ],
     "source": "text",
     "compensationOverride": {
-     "key": "any"
+     "key": "text"
     },
     "referralParticipantId": "text",
     "referralCode": "text",
@@ -2318,7 +5209,7 @@
     ],
     "source": "text",
     "compensationOverride": {
-     "key": "any"
+     "key": "text"
     },
     "referralParticipantId": "text",
     "referralCode": "text",
@@ -2362,7 +5253,7 @@
     ],
     "source": "text",
     "compensationOverride": {
-     "key": "any"
+     "key": "text"
     },
     "referralParticipantId": "text",
     "referralCode": "text",
@@ -2408,7 +5299,7 @@
     ],
     "source": "text",
     "compensationOverride": {
-     "key": "any"
+     "key": "text"
     },
     "referralParticipantId": "text",
     "referralCode": "text",
@@ -2456,7 +5347,7 @@
     ],
     "source": "text",
     "compensationOverride": {
-     "key": "any"
+     "key": "text"
     },
     "referralParticipantId": "text",
     "referralCode": "text",
@@ -2513,7 +5404,7 @@
     ],
     "source": "text",
     "compensationOverride": {
-     "key": "any"
+     "key": "text"
     },
     "referralParticipantId": "text",
     "referralCode": "text",
@@ -2553,7 +5444,7 @@
      "title": "text",
      "campaignType": "clipping",
      "terms": {
-      "key": "any"
+      "key": "text"
      }
     }
    ]
@@ -2570,7 +5461,7 @@
    "title": "text",
    "campaignType": "clipping",
    "terms": {
-    "key": "any"
+    "key": "text"
    }
   },
   "status": 200,
@@ -2581,7 +5472,7 @@
      "title": "text",
      "campaignType": "clipping",
      "terms": {
-      "key": "any"
+      "key": "text"
      }
     }
    ]
@@ -2603,7 +5494,7 @@
      "title": "text",
      "campaignType": "clipping",
      "terms": {
-      "key": "any"
+      "key": "text"
      }
     }
    ]
@@ -4137,7 +7028,14 @@
   "status": 200,
   "response": {
    "data": {
-    "refundedCents": 1
+    "refundedCents": 1,
+    "refunds": [
+     {
+      "providerRefundId": "text",
+      "status": "text",
+      "amountCents": 1
+     }
+    ]
    }
   }
  },
@@ -4560,6 +7458,13 @@
      "prefix": "text",
      "lastPushedWeek": "2026-01-02",
      "lastError": "text"
+    },
+    "exportBigquery": {
+     "projectId": "text",
+     "dataset": "text",
+     "clientEmail": "text",
+     "lastPushedWeek": "2026-01-02",
+     "lastError": "text"
     }
    }
   }
@@ -4599,6 +7504,13 @@
      "prefix": "text",
      "lastPushedWeek": "2026-01-02",
      "lastError": "text"
+    },
+    "exportBigquery": {
+     "projectId": "text",
+     "dataset": "text",
+     "clientEmail": "text",
+     "lastPushedWeek": "2026-01-02",
+     "lastError": "text"
     }
    }
   }
@@ -4633,6 +7545,13 @@
      "region": "text",
      "accessKeyId": "text",
      "prefix": "text",
+     "lastPushedWeek": "2026-01-02",
+     "lastError": "text"
+    },
+    "exportBigquery": {
+     "projectId": "text",
+     "dataset": "text",
+     "clientEmail": "text",
      "lastPushedWeek": "2026-01-02",
      "lastError": "text"
     }
@@ -4697,6 +7616,17 @@
      "keys": [
       "text"
      ]
+    },
+    "loaded": {
+     "projectId": "text",
+     "dataset": "text",
+     "tables": [
+      {
+       "table": "publications",
+       "jobId": "text",
+       "state": "text"
+      }
+     ]
     }
    }
   }
@@ -4737,6 +7667,13 @@
      "prefix": "text",
      "lastPushedWeek": "2026-01-02",
      "lastError": "text"
+    },
+    "exportBigquery": {
+     "projectId": "text",
+     "dataset": "text",
+     "clientEmail": "text",
+     "lastPushedWeek": "2026-01-02",
+     "lastError": "text"
     }
    }
   }
@@ -4768,6 +7705,97 @@
      "region": "text",
      "accessKeyId": "text",
      "prefix": "text",
+     "lastPushedWeek": "2026-01-02",
+     "lastError": "text"
+    },
+    "exportBigquery": {
+     "projectId": "text",
+     "dataset": "text",
+     "clientEmail": "text",
+     "lastPushedWeek": "2026-01-02",
+     "lastError": "text"
+    }
+   }
+  }
+ },
+ "exports.bigquery.set": {
+  "method": "PUT",
+  "path": "/api/v1/exports/bigquery",
+  "pathParams": {},
+  "query": {},
+  "body": {
+   "projectId": "text",
+   "dataset": "text",
+   "serviceAccountKey": "text"
+  },
+  "status": 200,
+  "response": {
+   "data": {
+    "report": {
+     "weekday": 1,
+     "recipients": [
+      "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b"
+     ]
+    },
+    "digest": {
+     "service": "slack",
+     "hourUtc": 1,
+     "lastSentDay": "2026-01-02",
+     "lastError": "text"
+    },
+    "exportBucket": {
+     "endpoint": "text",
+     "bucket": "text",
+     "region": "text",
+     "accessKeyId": "text",
+     "prefix": "text",
+     "lastPushedWeek": "2026-01-02",
+     "lastError": "text"
+    },
+    "exportBigquery": {
+     "projectId": "text",
+     "dataset": "text",
+     "clientEmail": "text",
+     "lastPushedWeek": "2026-01-02",
+     "lastError": "text"
+    }
+   }
+  }
+ },
+ "exports.bigquery.remove": {
+  "method": "DELETE",
+  "path": "/api/v1/exports/bigquery",
+  "pathParams": {},
+  "query": {},
+  "body": null,
+  "status": 200,
+  "response": {
+   "data": {
+    "report": {
+     "weekday": 1,
+     "recipients": [
+      "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b"
+     ]
+    },
+    "digest": {
+     "service": "slack",
+     "hourUtc": 1,
+     "lastSentDay": "2026-01-02",
+     "lastError": "text"
+    },
+    "exportBucket": {
+     "endpoint": "text",
+     "bucket": "text",
+     "region": "text",
+     "accessKeyId": "text",
+     "prefix": "text",
+     "lastPushedWeek": "2026-01-02",
+     "lastError": "text"
+    },
+    "exportBigquery": {
+     "projectId": "text",
+     "dataset": "text",
+     "clientEmail": "text",
      "lastPushedWeek": "2026-01-02",
      "lastError": "text"
     }
@@ -5987,7 +9015,7 @@
     ],
     "source": "text",
     "compensationOverride": {
-     "key": "any"
+     "key": "text"
     },
     "referralParticipantId": "text",
     "referralCode": "text",
@@ -8023,9 +11051,7 @@
       "ownershipProof": "none",
       "verificationCode": "text",
       "verifyAgainBy": "2026-01-02T03:04:05.678Z",
-      "messageCodeSentAt": "2026-01-02T03:04:05.678Z",
-      "createdAt": "2026-01-02T03:04:05.678Z",
-      "oauthConnected": true
+      "createdAt": "2026-01-02T03:04:05.678Z"
      }
     ]
    }
@@ -8155,9 +11181,7 @@
       "ownershipProof": "none",
       "verificationCode": "text",
       "verifyAgainBy": "2026-01-02T03:04:05.678Z",
-      "messageCodeSentAt": "2026-01-02T03:04:05.678Z",
-      "createdAt": "2026-01-02T03:04:05.678Z",
-      "oauthConnected": true
+      "createdAt": "2026-01-02T03:04:05.678Z"
      }
     ]
    }
@@ -8298,9 +11322,7 @@
      "ownershipProof": "none",
      "verificationCode": "text",
      "verifyAgainBy": "2026-01-02T03:04:05.678Z",
-     "messageCodeSentAt": "2026-01-02T03:04:05.678Z",
-     "createdAt": "2026-01-02T03:04:05.678Z",
-     "oauthConnected": true
+     "createdAt": "2026-01-02T03:04:05.678Z"
     }
    ]
   }
@@ -8328,9 +11350,7 @@
     "ownershipProof": "none",
     "verificationCode": "text",
     "verifyAgainBy": "2026-01-02T03:04:05.678Z",
-    "messageCodeSentAt": "2026-01-02T03:04:05.678Z",
-    "createdAt": "2026-01-02T03:04:05.678Z",
-    "oauthConnected": true
+    "createdAt": "2026-01-02T03:04:05.678Z"
    }
   }
  },
@@ -8377,53 +11397,6 @@
   "response": {
    "data": {
     "verified": true
-   }
-  }
- },
- "social_accounts.message_code.send": {
-  "method": "POST",
-  "path": "/api/v1/creator/social-accounts/{id}/message-code",
-  "pathParams": {
-   "id": "id-id"
-  },
-  "query": {},
-  "body": null,
-  "status": 200,
-  "response": {
-   "data": {
-    "sent": true
-   }
-  }
- },
- "social_accounts.message_code.confirm": {
-  "method": "POST",
-  "path": "/api/v1/creator/social-accounts/{id}/message-code/confirm",
-  "pathParams": {
-   "id": "id-id"
-  },
-  "query": {},
-  "body": {
-   "code": "text"
-  },
-  "status": 200,
-  "response": {
-   "data": {
-    "verified": true
-   }
-  }
- },
- "social_accounts.connect.start": {
-  "method": "POST",
-  "path": "/api/v1/creator/social-accounts/connect",
-  "pathParams": {},
-  "query": {},
-  "body": {
-   "platform": "tiktok"
-  },
-  "status": 200,
-  "response": {
-   "data": {
-    "url": "text"
    }
   }
  },
@@ -8613,7 +11586,8 @@
        "campaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
        "name": "text",
        "label": "text",
-       "summary": "text"
+       "summary": "text",
+       "publicPage": true
       }
      },
      "summary": "text",
@@ -8669,7 +11643,8 @@
        "campaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
        "name": "text",
        "label": "text",
-       "summary": "text"
+       "summary": "text",
+       "publicPage": true
       }
      },
      "summary": "text",
@@ -8721,7 +11696,8 @@
         "campaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
         "name": "text",
         "label": "text",
-        "summary": "text"
+        "summary": "text",
+        "publicPage": true
        }
       },
       "summary": "text",
@@ -8912,7 +11888,7 @@
        "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b"
       ],
       "source": "text",
-      "compensationOverride": "any",
+      "compensationOverride": "text",
       "referralParticipantId": "text",
       "referralCode": "text",
       "referralUrl": "text",
@@ -8951,7 +11927,8 @@
         "campaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
         "name": "text",
         "label": "text",
-        "summary": "text"
+        "summary": "text",
+        "publicPage": true
        }
       },
       "summary": "text",
@@ -9010,7 +11987,8 @@
       "campaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
       "name": "text",
       "label": "text",
-      "summary": "text"
+      "summary": "text",
+      "publicPage": true
      }
     },
     "summary": "text",
@@ -9214,8 +12192,8 @@
      "effectiveAt": "2026-01-02T03:04:05.678Z",
      "changes": {
       "key": {
-       "from": "any",
-       "to": "any"
+       "from": "text",
+       "to": "text"
       }
      }
     },
@@ -9229,6 +12207,8 @@
       ]
      },
      "language": "text",
+     "headline": "text",
+     "summary": "text",
      "translations": {
       "key": {
        "headline": "text",
@@ -9280,6 +12260,7 @@
      "clips": 1,
      "paidCents": 1
     },
+    "listed": true,
     "locale": "text",
     "exampleClips": [
      {
@@ -9316,7 +12297,7 @@
       "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b"
      ],
      "source": "text",
-     "compensationOverride": "any",
+     "compensationOverride": "text",
      "referralParticipantId": "text",
      "referralCode": "text",
      "referralUrl": "text",
@@ -9398,7 +12379,7 @@
      "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b"
     ],
     "source": "text",
-    "compensationOverride": "any",
+    "compensationOverride": "text",
     "referralParticipantId": "text",
     "referralCode": "text",
     "referralUrl": "text",
@@ -9436,7 +12417,7 @@
      "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b"
     ],
     "source": "text",
-    "compensationOverride": "any",
+    "compensationOverride": "text",
     "referralParticipantId": "text",
     "referralCode": "text",
     "referralUrl": "text",
@@ -9532,7 +12513,8 @@
       "campaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
       "name": "text",
       "label": "text",
-      "summary": "text"
+      "summary": "text",
+      "publicPage": true
      }
     }
    }
@@ -9566,7 +12548,7 @@
      "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b"
     ],
     "source": "text",
-    "compensationOverride": "any",
+    "compensationOverride": "text",
     "referralParticipantId": "text",
     "referralCode": "text",
     "referralUrl": "text",
@@ -11790,7 +14772,8 @@
        "campaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
        "name": "text",
        "label": "text",
-       "summary": "text"
+       "summary": "text",
+       "publicPage": true
       }
      },
      "summary": "text",
@@ -11847,7 +14830,8 @@
       "campaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
       "name": "text",
       "label": "text",
-      "summary": "text"
+      "summary": "text",
+      "publicPage": true
      }
     },
     "summary": "text",
@@ -12051,8 +15035,8 @@
      "effectiveAt": "2026-01-02T03:04:05.678Z",
      "changes": {
       "key": {
-       "from": "any",
-       "to": "any"
+       "from": "text",
+       "to": "text"
       }
      }
     },
@@ -12066,6 +15050,8 @@
       ]
      },
      "language": "text",
+     "headline": "text",
+     "summary": "text",
      "translations": {
       "key": {
        "headline": "text",
@@ -12117,6 +15103,7 @@
      "clips": 1,
      "paidCents": 1
     },
+    "listed": true,
     "locale": "text",
     "exampleClips": [
      {
@@ -12254,7 +15241,8 @@
        "campaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
        "name": "text",
        "label": "text",
-       "summary": "text"
+       "summary": "text",
+       "publicPage": true
       }
      },
      "summary": "text",
@@ -12292,7 +15280,8 @@
         "campaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
         "name": "text",
         "label": "text",
-        "summary": "text"
+        "summary": "text",
+        "publicPage": true
        }
       },
       "summary": "text",
@@ -12454,7 +15443,8 @@
          "campaignId": "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b",
          "name": "text",
          "label": "text",
-         "summary": "text"
+         "summary": "text",
+         "publicPage": true
         }
        },
        "summary": "text",
