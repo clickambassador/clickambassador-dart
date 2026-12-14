@@ -95,6 +95,9 @@ def enc(t, e, d=0):
 
 def doc(text, indent):
     # A code span split over two lines stops being code, and dartdoc then reads its <angle brackets> as HTML.
+    # Outside a code span, <placeholder> gets one of its own (/companies/<slug>).
+    parts = re.split(r"(`[^`\n]*`)", text)
+    text = "".join(p if i % 2 else re.sub(r"<[A-Za-z][\w-]*>", lambda m: "`%s`" % m.group(), p) for i, p in enumerate(parts))
     text = re.sub(r"`[^`\n]*`", lambda m: m.group().replace(" ", "\x00"), text)
     lines = [line.replace("\x00", " ") for line in doc_lines(text, 96 - len(indent))]
     return "".join("%s/// %s\n" % (indent, line) if line else "%s///\n" % indent for line in lines)

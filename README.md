@@ -19,7 +19,7 @@ dependencies:
   clickambassador:
     git:
       url: https://github.com/clickambassador/clickambassador-dart.git
-      ref: v0.1.0
+      ref: v0.1.1
 ```
 
 Once published on pub.dev:
@@ -217,7 +217,7 @@ Set the version in `pubspec.yaml` and `lib/src/version.dart`, add a CHANGELOG en
 downloaded archive with:
 
 ```sh
-gh attestation verify clickambassador-dart-0.1.0.tar.gz --repo clickambassador/clickambassador-dart
+gh attestation verify clickambassador-dart-0.1.1.tar.gz --repo clickambassador/clickambassador-dart
 ```
 
 Publishing to pub.dev is off until the owner sets it up, once:

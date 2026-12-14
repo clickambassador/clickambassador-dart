@@ -84,6 +84,7 @@ class Spec:
         self.schemas = self.doc["components"]["schemas"]
         self.models = OrderedDict()
         self._origin = "component"
+        self._aliases = {}  # a component that is not a plain object (a nullable one, a list), resolved once
         for name in self.schemas:
             if name != "Error":  # every SDK has its own hand-written error type
                 self._ref_type(name)
@@ -107,7 +108,9 @@ class Spec:
             if name not in self.models:
                 self._add_model(name, s)
             return ("ref", name)
-        return self.typ(s, name)
+        if name not in self._aliases:
+            self._aliases[name] = self.typ(s, name)
+        return self._aliases[name]
 
     def _add_model(self, name, s):
         if name in self.models:

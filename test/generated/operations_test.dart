@@ -67,6 +67,12 @@ void main() {
         params: CampaignsUpdateParams.fromJson(f.body as Map<String, dynamic>));
     f.verify();
   });
+  test('campaigns.diff', () async {
+    final f = Fixture('campaigns.diff');
+    await f.client.campaigns.diff('id-id',
+        params: CampaignsDiffParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
   test('campaigns.publish', () async {
     final f = Fixture('campaigns.publish');
     await f.client.campaigns.publish('id-id');
@@ -92,6 +98,23 @@ void main() {
     await f.client.campaigns.program.check('id-id');
     f.verify();
   });
+  test('campaigns.terms.update', () async {
+    final f = Fixture('campaigns.terms.update');
+    await f.client.campaigns.terms.update('id-id',
+        CampaignsTermsUpdateParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('campaigns.terms.list', () async {
+    final f = Fixture('campaigns.terms.list');
+    await f.client.campaigns.terms.list('id-id');
+    f.verify();
+  });
+  test('campaigns.referral.link', () async {
+    final f = Fixture('campaigns.referral.link');
+    await f.client.campaigns.referral.link('id-id',
+        CampaignsReferralLinkParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
   test('campaigns.resume', () async {
     final f = Fixture('campaigns.resume');
     await f.client.campaigns.resume('id-id');
@@ -104,7 +127,14 @@ void main() {
   });
   test('campaigns.cancel', () async {
     final f = Fixture('campaigns.cancel');
-    await f.client.campaigns.cancel('id-id');
+    await f.client.campaigns.cancel('id-id',
+        params: CampaignsCancelParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('campaigns.clone', () async {
+    final f = Fixture('campaigns.clone');
+    await f.client.campaigns.clone('id-id',
+        params: CampaignsCloneParams.fromJson(f.body as Map<String, dynamic>));
     f.verify();
   });
   test('campaigns.archive', () async {
@@ -153,12 +183,16 @@ void main() {
         limit: 1,
         offset: 1,
         campaignId: '3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b',
-        status: 'invited');
+        status: 'invited',
+        shortlisted: true,
+        sort: 'newest');
     f.verify();
   });
   test('participations.approve', () async {
     final f = Fixture('participations.approve');
-    await f.client.participations.approve('id-id');
+    await f.client.participations.approve('id-id',
+        params: ParticipationsApproveParams.fromJson(
+            f.body as Map<String, dynamic>));
     f.verify();
   });
   test('participations.reject', () async {
@@ -185,6 +219,14 @@ void main() {
     await f.client.participations.complete('id-id');
     f.verify();
   });
+  test('participations.shortlist.set', () async {
+    final f = Fixture('participations.shortlist.set');
+    await f.client.participations.shortlist.set(
+        'id-id',
+        ParticipationsShortlistSetParams.fromJson(
+            f.body as Map<String, dynamic>));
+    f.verify();
+  });
   test('participations.tags.set', () async {
     final f = Fixture('participations.tags.set');
     await f.client.participations.tags.set('id-id',
@@ -200,6 +242,22 @@ void main() {
   test('participations.activity_bonus.pay', () async {
     final f = Fixture('participations.activity_bonus.pay');
     await f.client.participations.activityBonus.pay('id-id');
+    f.verify();
+  });
+  test('rate_cards.list', () async {
+    final f = Fixture('rate_cards.list');
+    await f.client.rateCards.list();
+    f.verify();
+  });
+  test('rate_cards.save', () async {
+    final f = Fixture('rate_cards.save');
+    await f.client.rateCards.save('id-rateCardId',
+        RateCardsSaveParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('rate_cards.delete', () async {
+    final f = Fixture('rate_cards.delete');
+    await f.client.rateCards.delete('id-rateCardId');
     f.verify();
   });
   test('invitations.list', () async {
@@ -226,6 +284,12 @@ void main() {
     await f.client.invitations.resend('id-id',
         params:
             InvitationsResendParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('invitations.stats', () async {
+    final f = Fixture('invitations.stats');
+    await f.client.invitations
+        .stats(campaignId: '3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b');
     f.verify();
   });
   test('drafts.list', () async {
@@ -281,6 +345,26 @@ void main() {
         sort: 'newest');
     f.verify();
   });
+  test('publications.by_angle', () async {
+    final f = Fixture('publications.by_angle');
+    await f.client.publications
+        .byAngle(campaignId: '3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b');
+    f.verify();
+  });
+  test('publications.ad_codes.list', () async {
+    final f = Fixture('publications.ad_codes.list');
+    await f.client.publications.adCodes
+        .list(campaignId: '3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b');
+    f.verify();
+  });
+  test('publications.ad_code.mark_used', () async {
+    final f = Fixture('publications.ad_code.mark_used');
+    await f.client.publications.adCode.markUsed(
+        'id-id',
+        PublicationsAdCodeMarkUsedParams.fromJson(
+            f.body as Map<String, dynamic>));
+    f.verify();
+  });
   test('publications.review', () async {
     final f = Fixture('publications.review');
     await f.client.publications.review('id-id',
@@ -290,6 +374,13 @@ void main() {
   test('publications.get', () async {
     final f = Fixture('publications.get');
     await f.client.publications.get('id-id');
+    f.verify();
+  });
+  test('publications.views.approve', () async {
+    final f = Fixture('publications.views.approve');
+    await f.client.publications.views.approve('id-id',
+        params: PublicationsViewsApproveParams.fromJson(
+            f.body as Map<String, dynamic>));
     f.verify();
   });
   test('publications.metrics.record', () async {
@@ -343,6 +434,12 @@ void main() {
         'id-id', CampaignsFundParams.fromJson(f.body as Map<String, dynamic>));
     f.verify();
   });
+  test('campaigns.budget.lower', () async {
+    final f = Fixture('campaigns.budget.lower');
+    await f.client.campaigns.budget.lower('id-id',
+        CampaignsBudgetLowerParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
   test('campaigns.refund', () async {
     final f = Fixture('campaigns.refund');
     await f.client.campaigns.refund('id-id');
@@ -369,6 +466,16 @@ void main() {
     await f.client.disputes.get('id-id');
     f.verify();
   });
+  test('analytics.campaign.funnel.get', () async {
+    final f = Fixture('analytics.campaign.funnel.get');
+    await f.client.analytics.campaign.funnel.get('id-id');
+    f.verify();
+  });
+  test('analytics.campaign.clips.get', () async {
+    final f = Fixture('analytics.campaign.clips.get');
+    await f.client.analytics.campaign.clips.get('id-id');
+    f.verify();
+  });
   test('analytics.campaign.get', () async {
     final f = Fixture('analytics.campaign.get');
     await f.client.analytics.campaign
@@ -379,6 +486,58 @@ void main() {
     final f = Fixture('analytics.organization.get');
     await f.client.analytics.organization
         .get(from: '2026-01-02', to: '2026-01-02', report: 'creators');
+    f.verify();
+  });
+  test('reports.campaigns.get', () async {
+    final f = Fixture('reports.campaigns.get');
+    await f.client.reports.campaigns.get(from: '2026-01-02', to: '2026-01-02');
+    f.verify();
+  });
+  test('reports.settings.get', () async {
+    final f = Fixture('reports.settings.get');
+    await f.client.reports.settings.get();
+    f.verify();
+  });
+  test('reports.schedule.set', () async {
+    final f = Fixture('reports.schedule.set');
+    await f.client.reports.schedule.set(
+        params:
+            ReportsScheduleSetParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('reports.digest.set', () async {
+    final f = Fixture('reports.digest.set');
+    await f.client.reports.digest
+        .set(ReportsDigestSetParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('reports.digest.test', () async {
+    final f = Fixture('reports.digest.test');
+    await f.client.reports.digest.test(
+        params:
+            ReportsDigestTestParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('exports.get', () async {
+    final f = Fixture('exports.get');
+    await f.client.exports.get('id-dataset');
+    f.verify();
+  });
+  test('exports.create', () async {
+    final f = Fixture('exports.create');
+    await f.client.exports.create(
+        params: ExportsCreateParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('exports.bucket.set', () async {
+    final f = Fixture('exports.bucket.set');
+    await f.client.exports.bucket
+        .set(ExportsBucketSetParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('exports.bucket.remove', () async {
+    final f = Fixture('exports.bucket.remove');
+    await f.client.exports.bucket.remove();
     f.verify();
   });
   test('creators.search', () async {
@@ -393,6 +552,7 @@ void main() {
         country: 'text',
         audienceCountry: 'text',
         minAudiencePercent: 1,
+        verifiedAudience: true,
         language: 'text',
         verified: true,
         minVerifiedViews: 1,
@@ -492,6 +652,60 @@ void main() {
   test('saved_searches.delete', () async {
     final f = Fixture('saved_searches.delete');
     await f.client.savedSearches.delete('id-id');
+    f.verify();
+  });
+  test('creators.similar', () async {
+    final f = Fixture('creators.similar');
+    await f.client.creators.similar(
+        creatorId: '3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b',
+        handle: 'text',
+        limit: 1);
+    f.verify();
+  });
+  test('creator_fields.list', () async {
+    final f = Fixture('creator_fields.list');
+    await f.client.creatorFields.list();
+    f.verify();
+  });
+  test('creator_fields.set', () async {
+    final f = Fixture('creator_fields.set');
+    await f.client.creatorFields
+        .set(CreatorFieldsSetParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('creator_tasks.list', () async {
+    final f = Fixture('creator_tasks.list');
+    await f.client.creatorTasks
+        .list(creatorId: '3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b', open: true);
+    f.verify();
+  });
+  test('creator_tasks.create', () async {
+    final f = Fixture('creator_tasks.create');
+    await f.client.creatorTasks.create(
+        CreatorTasksCreateParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('creator_tasks.update', () async {
+    final f = Fixture('creator_tasks.update');
+    await f.client.creatorTasks.update('id-id',
+        params:
+            CreatorTasksUpdateParams.fromJson(f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('creator_tasks.delete', () async {
+    final f = Fixture('creator_tasks.delete');
+    await f.client.creatorTasks.delete('id-id');
+    f.verify();
+  });
+  test('creators.export', () async {
+    final f = Fixture('creators.export');
+    await f.client.creators.export();
+    f.verify();
+  });
+  test('creators.import', () async {
+    final f = Fixture('creators.import');
+    await f.client.creators
+        .import(CreatorsImportParams.fromJson(f.body as Map<String, dynamic>));
     f.verify();
   });
   test('rules.list', () async {
@@ -778,6 +992,26 @@ void main() {
             f.body as Map<String, dynamic>));
     f.verify();
   });
+  test('organization.page.sources', () async {
+    final f = Fixture('organization.page.sources');
+    await f.client.organization.page.sources();
+    f.verify();
+  });
+  test('organization.page.analytics', () async {
+    final f = Fixture('organization.page.analytics');
+    await f.client.organization.page.analytics();
+    f.verify();
+  });
+  test('organization.verification.start', () async {
+    final f = Fixture('organization.verification.start');
+    await f.client.organization.verification.start();
+    f.verify();
+  });
+  test('organization.verification.check', () async {
+    final f = Fixture('organization.verification.check');
+    await f.client.organization.verification.check();
+    f.verify();
+  });
   test('organization.campaign_defaults.get', () async {
     final f = Fixture('organization.campaign_defaults.get');
     await f.client.organization.campaignDefaults.get();
@@ -856,6 +1090,11 @@ void main() {
         params: ProfileUpdateParams.fromJson(f.body as Map<String, dynamic>));
     f.verify();
   });
+  test('profile.referrals.get', () async {
+    final f = Fixture('profile.referrals.get');
+    await f.client.profile.referrals.get();
+    f.verify();
+  });
   test('profile.trust.get', () async {
     final f = Fixture('profile.trust.get');
     await f.client.profile.trust.get();
@@ -896,6 +1135,19 @@ void main() {
   test('social_accounts.verification.check', () async {
     final f = Fixture('social_accounts.verification.check');
     await f.client.socialAccounts.verification.check('id-id');
+    f.verify();
+  });
+  test('social_accounts.message_code.send', () async {
+    final f = Fixture('social_accounts.message_code.send');
+    await f.client.socialAccounts.messageCode.send('id-id');
+    f.verify();
+  });
+  test('social_accounts.message_code.confirm', () async {
+    final f = Fixture('social_accounts.message_code.confirm');
+    await f.client.socialAccounts.messageCode.confirm(
+        'id-id',
+        SocialAccountsMessageCodeConfirmParams.fromJson(
+            f.body as Map<String, dynamic>));
     f.verify();
   });
   test('social_accounts.connect.start', () async {
@@ -1012,12 +1264,13 @@ void main() {
   });
   test('creator.campaigns.get', () async {
     final f = Fixture('creator.campaigns.get');
-    await f.client.creator.campaigns.get('id-id');
+    await f.client.creator.campaigns.get('id-id', locale: 'text');
     f.verify();
   });
   test('creator.campaigns.assets.list', () async {
     final f = Fixture('creator.campaigns.assets.list');
-    await f.client.creator.campaigns.assets.list('id-id');
+    await f.client.creator.campaigns.assets
+        .list('id-id', angle: 'text', platform: 'tiktok');
     f.verify();
   });
   test('creator.campaigns.join', () async {
@@ -1117,6 +1370,11 @@ void main() {
         'id-id',
         CreatorPublicationsAdCodeSetParams.fromJson(
             f.body as Map<String, dynamic>));
+    f.verify();
+  });
+  test('creator.campaigns.clips.funnel', () async {
+    final f = Fixture('creator.campaigns.clips.funnel');
+    await f.client.creator.campaigns.clips.funnel('id-id');
     f.verify();
   });
   test('creator.analytics.overview.get', () async {
@@ -1368,7 +1626,7 @@ void main() {
   });
   test('public.campaigns.get', () async {
     final f = Fixture('public.campaigns.get');
-    await f.client.public.campaigns.get('id-id');
+    await f.client.public.campaigns.get('id-id', locale: 'text');
     f.verify();
   });
   test('public.industries.list', () async {

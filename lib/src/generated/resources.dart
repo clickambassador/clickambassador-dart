@@ -12,6 +12,7 @@ extension ClickAmbassadorResources on ClickAmbassador {
   OperationsResource get operations => OperationsResource(this);
   CampaignsResource get campaigns => CampaignsResource(this);
   ParticipationsResource get participations => ParticipationsResource(this);
+  RateCardsResource get rateCards => RateCardsResource(this);
   InvitationsResource get invitations => InvitationsResource(this);
   DraftsResource get drafts => DraftsResource(this);
   PublicationsResource get publications => PublicationsResource(this);
@@ -21,10 +22,14 @@ extension ClickAmbassadorResources on ClickAmbassador {
   InvoicesResource get invoices => InvoicesResource(this);
   DisputesResource get disputes => DisputesResource(this);
   AnalyticsResource get analytics => AnalyticsResource(this);
+  ReportsResource get reports => ReportsResource(this);
+  ExportsResource get exports => ExportsResource(this);
   CreatorsResource get creators => CreatorsResource(this);
   PipelineResource get pipeline => PipelineResource(this);
   CreatorListsResource get creatorLists => CreatorListsResource(this);
   SavedSearchesResource get savedSearches => SavedSearchesResource(this);
+  CreatorFieldsResource get creatorFields => CreatorFieldsResource(this);
+  CreatorTasksResource get creatorTasks => CreatorTasksResource(this);
   RulesResource get rules => RulesResource(this);
   WebhooksResource get webhooks => WebhooksResource(this);
   SandboxResource get sandbox => SandboxResource(this);
@@ -215,6 +220,10 @@ class CampaignsResource {
 
   CampaignsProgramResource get program => CampaignsProgramResource(_client);
 
+  CampaignsTermsResource get terms => CampaignsTermsResource(_client);
+
+  CampaignsReferralResource get referral => CampaignsReferralResource(_client);
+
   CampaignsListingResource get listing => CampaignsListingResource(_client);
 
   CampaignsCompensationResource get compensation =>
@@ -306,20 +315,63 @@ class CampaignsResource {
   /// Update a draft, paused or budget-exhausted campaign
   ///
   /// Changes the fields sent and leaves the rest. Only a draft, paused or budget-exhausted campaign
-  /// can be edited; a running one must be paused first (campaigns.pause). A connected program's
-  /// credentials cannot be written here.
+  /// can be edited; a running one must be paused first (campaigns.pause). After publishing,
+  /// `config` is fixed here: rates, caps and the other money terms of a clipping campaign change
+  /// with campaigns.terms.update, on a running campaign too. The one exception is
+  /// `{"config": {"onBudgetExhausted": "pause" | "end"}}` sent alone: it changes on any published
+  /// campaign, running too, and `end` on a campaign whose budget is already used up completes it at
+  /// once. Two more travel alone the same way:
+  /// `{"config": {"funding": {"autoTopUp": {belowCents, amountCents, maxPerMonthCents?}}}}` (or
+  /// `autoTopUp: null` to switch it off) changes the automatic top-up of a rolling-funded campaign
+  /// in any published status, running too, and nothing else of `funding`;
+  /// `{"config": {"controls": [...]}}` replaces the rules of a published ambassador campaign while
+  /// it is paused or budget-exhausted (a clipping campaign's controls change with
+  /// campaigns.terms.update). A connected program's credentials cannot be written here.
   ///
-  /// Operation `campaigns.update`; audience business; scope `campaigns:write`.
+  /// Operation `campaigns.update`; audience business; scope `campaigns:write`; supports dry run.
   Future<Campaign> update(String id,
-      {CampaignsUpdateParams? params, RequestOptions? options}) async {
+      {CampaignsUpdateParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'campaigns.update',
       path: {'id': id},
       body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
         (json) => Campaign.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Compare a campaign document with the live campaign, changing nothing
+  ///
+  /// Send the campaign as you want it (the fields of campaigns.update, and `listing` as
+  /// campaigns.listing.update takes it); the answer lists every field that differs, with its value
+  /// now (`from`), in the document (`to`) and the operation that would make the change (`via`):
+  /// campaigns.update, campaigns.terms.update for the money terms of a published clipping campaign,
+  /// campaigns.listing.update, campaigns.fund or campaigns.budget.lower for the budget of a
+  /// published one. Only the fields sent are compared; an object sent (`config`, `eligibility`,
+  /// `brief`, `listing`) stands for the whole object, so a field it leaves out reads as removed
+  /// (`to: null`). Defaults, key order and date spelling make no difference. A connected referral
+  /// program is not part of the document. Needs the permission to manage campaigns. Nothing is
+  /// changed, with or without dry_run; a change the campaign's status would refuse is still listed,
+  /// and its operation's own dry run says so.
+  ///
+  /// Operation `campaigns.diff`; audience business; scope `campaigns:read`; supports dry run.
+  Future<CampaignDiff> diff(String id,
+      {CampaignsDiffParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
+    final response = await _client.execute(
+      'campaigns.diff',
+      path: {'id': id},
+      body: params?.toJson(),
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode(
+        (json) => CampaignDiff.fromJson(json['data'] as Map<String, dynamic>));
   }
 
   /// Publish a draft campaign
@@ -348,11 +400,13 @@ class CampaignsResource {
   /// Stops new joins, submissions and earnings on an active campaign until it is resumed. What
   /// creators already earned stays owed. Reversible.
   ///
-  /// Operation `campaigns.pause`; audience business; scope `campaigns:write`.
-  Future<Campaign> pause(String id, {RequestOptions? options}) async {
+  /// Operation `campaigns.pause`; audience business; scope `campaigns:write`; supports dry run.
+  Future<Campaign> pause(String id,
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'campaigns.pause',
       path: {'id': id},
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -365,11 +419,13 @@ class CampaignsResource {
   /// creators can join, submit and earn from the budget. The campaigns state machine refuses any
   /// other starting status with a 409.
   ///
-  /// Operation `campaigns.resume`; audience business; scope `campaigns:write`.
-  Future<Campaign> resume(String id, {RequestOptions? options}) async {
+  /// Operation `campaigns.resume`; audience business; scope `campaigns:write`; supports dry run.
+  Future<Campaign> resume(String id,
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'campaigns.resume',
       path: {'id': id},
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -382,28 +438,66 @@ class CampaignsResource {
   /// creators already earned stays owed and is paid out; the unspent budget can then be returned
   /// with campaigns.refund. Cannot be reopened.
   ///
-  /// Operation `campaigns.complete`; audience business; scope `campaigns:write`; destructive.
-  Future<Campaign> complete(String id, {RequestOptions? options}) async {
+  /// Operation `campaigns.complete`; audience business; scope `campaigns:write`; destructive;
+  /// supports dry run.
+  Future<Campaign> complete(String id,
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'campaigns.complete',
       path: {'id': id},
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
         (json) => Campaign.fromJson(json['data'] as Map<String, dynamic>));
   }
 
-  /// Cancel a campaign
+  /// Cancel a campaign, optionally refunding its unspent budget at once
   ///
-  /// Calls a campaign off before or while it runs. Creators are told, nothing more is earned,
-  /// earnings already recorded stay owed, and the unspent budget can be returned with
-  /// campaigns.refund. Cannot be undone.
+  /// Calls a campaign off before or while it runs. Creators are told, nothing more is earned, and
+  /// earnings already recorded stay owed. Cannot be undone. The unspent budget returns by itself
+  /// once no earning is still waiting out its hold; with `refund: true` (needs the finance.manage
+  /// permission) what is unspent now is sent back in the same call and the answer's `refund` says
+  /// how much and by which route. Money reserved for earnings on hold is not part of it: what
+  /// remains of it after the holds returns by itself. A card refund is sent at once; the bank
+  /// usually shows it within 5 to 10 business days. dry_run=true answers what would be refunded.
   ///
-  /// Operation `campaigns.cancel`; audience business; scope `campaigns:write`; destructive.
-  Future<Campaign> cancel(String id, {RequestOptions? options}) async {
+  /// Operation `campaigns.cancel`; audience business; scope `campaigns:write`; destructive;
+  /// supports dry run.
+  Future<CampaignsCancelData> cancel(String id,
+      {CampaignsCancelParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'campaigns.cancel',
       path: {'id': id},
+      body: params?.toJson(),
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode((json) =>
+        CampaignsCancelData.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Copy a campaign into a new draft
+  ///
+  /// Creates a draft with the source campaign's type, description, brand, access mode, platforms,
+  /// eligibility, config, brief, listing and its own assets, in any status of the source. The
+  /// planned budget is the source's budget. Not copied: start and end dates, money paid in,
+  /// participants, invitations, and a connected Referalli program (its credentials belong to one
+  /// campaign: set it again with campaigns.program.connect). Nothing is visible to creators and no
+  /// money moves until the draft is funded and published.
+  ///
+  /// Operation `campaigns.clone`; audience business; scope `campaigns:write`; supports dry run.
+  Future<Campaign> clone(String id,
+      {CampaignsCloneParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
+    final response = await _client.execute(
+      'campaigns.clone',
+      path: {'id': id},
+      body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -415,11 +509,13 @@ class CampaignsResource {
   /// Hides a completed or cancelled campaign from the working lists. Its records and money history
   /// stay readable; an archived campaign can no longer be edited.
   ///
-  /// Operation `campaigns.archive`; audience business; scope `campaigns:write`.
-  Future<Campaign> archive(String id, {RequestOptions? options}) async {
+  /// Operation `campaigns.archive`; audience business; scope `campaigns:write`; supports dry run.
+  Future<Campaign> archive(String id,
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'campaigns.archive',
       path: {'id': id},
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -581,6 +677,100 @@ class CampaignsProgramResource {
   }
 }
 
+/// `campaigns.terms.*`
+class CampaignsTermsResource {
+  const CampaignsTermsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// Change the rates and caps of a published clipping campaign
+  ///
+  /// Changes money terms while the campaign runs (no pause needed): cpmCents, cpmCentsByPlatform,
+  /// cpmCentsByCountry, countryRateBasis, tiers, minQualifyingViews, publicationBonusCents,
+  /// creatorReferralBonusCents, milestones, maxPayoutPerPublicationCents, maxPayoutPerCreatorCents,
+  /// viewWindowDays, keepUpDays, controls, boosts, pools, cpmBoost, payout. Send only the fields to
+  /// change; null removes one. With no creator joined it applies at once (`kind: edit`). A change
+  /// in creators' favour on every field (a higher rate or bonus, a higher or removed cap, a lower
+  /// view minimum) is a `raise`: it applies at once, to clips already submitted too. Anything else
+  /// is a `cut`: it waits `noticeDays` (7 when absent, 3 at least), the listing shows the coming
+  /// change, creators who joined are notified (webhook campaign.terms_changed) and may leave, and
+  /// it then applies only to clips submitted from that moment; clips submitted before keep the
+  /// terms they had (`termsVersion` on a publication). A change still waiting is replaced by a new
+  /// one. Use dry_run to see which kind a change would be and when it would apply.
+  ///
+  /// Operation `campaigns.terms.update`; audience business; scope `campaigns:write`; supports dry
+  /// run.
+  Future<CampaignTermsVersion> update(
+      String id, CampaignsTermsUpdateParams params,
+      {bool dryRun = false, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'campaigns.terms.update',
+      path: {'id': id},
+      body: params.toJson(),
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode((json) =>
+        CampaignTermsVersion.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Every version of a campaign's money terms
+  ///
+  /// The terms' history, oldest first: what changed, when it took or takes effect, and whether it
+  /// is in force (`appliedAt`). Empty when the terms never changed since publishing; the campaign's
+  /// `termsVersion` names the version in force.
+  ///
+  /// Operation `campaigns.terms.list`; audience business; scope `campaigns:read`.
+  Future<List<CampaignTermsVersion>> list(String id,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'campaigns.terms.list',
+      path: {'id': id},
+      options: options,
+    );
+    return response.decode((json) => (json['data'] as List<dynamic>)
+        .map((e0) => CampaignTermsVersion.fromJson(e0 as Map<String, dynamic>))
+        .toList());
+  }
+}
+
+/// `campaigns.referral.*`
+class CampaignsReferralResource {
+  const CampaignsReferralResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// Merge a running clipping campaign and a referral program into one deal
+  ///
+  /// Links a published clipping campaign (`id`) to one of the organization's ambassador campaigns
+  /// that is scheduled or active: sets the clipping campaign's `config.referralCampaignId` and
+  /// enters every creator active in it into the referral program once. Creators already in the
+  /// program keep their participation, referral link and earnings as they are; nothing is moved or
+  /// closed, and both campaigns keep their budgets and ledgers. From then on the listing shows one
+  /// headline, each clip has its own referral link, new joiners are entered in both, and
+  /// `config.cpmBoost` can be set (campaigns.terms.update). Creators who come in this way are not
+  /// held back by the program's `eligibility.maxActiveCreators` and do not use its seats. Repeating
+  /// the call enters only who is missing; a campaign already linked to another program answers 409.
+  /// A draft is linked with campaigns.update instead. dry_run=true answers how many creators would
+  /// be entered.
+  ///
+  /// Operation `campaigns.referral.link`; audience business; scope `campaigns:write`; supports dry
+  /// run.
+  Future<CampaignsReferralLinkData> link(
+      String id, CampaignsReferralLinkParams params,
+      {bool dryRun = false, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'campaigns.referral.link',
+      path: {'id': id},
+      body: params.toJson(),
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode((json) => CampaignsReferralLinkData.fromJson(
+        json['data'] as Map<String, dynamic>));
+  }
+}
+
 /// `campaigns.listing.*`
 class CampaignsListingResource {
   const CampaignsListingResource(this._client);
@@ -612,13 +802,17 @@ class CampaignsListingResource {
   /// Allowed in every status except archived, also while the campaign runs; it never changes the
   /// terms creators agreed to. Free.
   ///
-  /// Operation `campaigns.listing.update`; audience business; scope `campaigns:write`.
+  /// Operation `campaigns.listing.update`; audience business; scope `campaigns:write`; supports dry
+  /// run.
   Future<CampaignListing> update(String id,
-      {CampaignsListingUpdateParams? params, RequestOptions? options}) async {
+      {CampaignsListingUpdateParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'campaigns.listing.update',
       path: {'id': id},
       body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
@@ -690,7 +884,11 @@ class CampaignsBudgetResource {
   /// The budget, what creators have earned and been paid, what is reserved (earned, not yet paid),
   /// what is left, and how much money was actually paid in. For a draft `budgetCents` is only the
   /// plan: it can be published once `fundedCents` reaches it. `needsBudget` is false when the
-  /// campaign's own referral program pays creators. Reads only.
+  /// campaign's own referral program pays creators. `dailySpendCents` is what the campaign's ledger
+  /// charged per day over the last 7 days (fees included), and `forecastExhaustedAt` when the
+  /// remaining budget runs out at that pace: a projection, not a promise. Both are null with less
+  /// than a day of earnings history or nothing spent in the window; the date is null too when the
+  /// campaign is not active. Reads only.
   ///
   /// Operation `campaigns.budget.get`; audience business; scope `finance:read`.
   Future<CampaignBudget> get(String id, {RequestOptions? options}) async {
@@ -702,6 +900,34 @@ class CampaignsBudgetResource {
     return response.decode((json) =>
         CampaignBudget.fromJson(json['data'] as Map<String, dynamic>));
   }
+
+  /// Take unspent money out of a running campaign's budget
+  ///
+  /// Lowers the budget of a published campaign (scheduled, active, paused or out of budget) by
+  /// `amountCents` without pausing it, and sends that money back to the payments it came from,
+  /// newest first. Only what is neither earned nor set aside for creators can go: asking for more
+  /// answers 409 with the amount that is free. An invoiced campaign paid nothing in, so its budget
+  /// only drops (`refundedCents` 0). Lowering the budget to what is already earned uses it up: the
+  /// campaign then waits for funds, or ends when `config.onBudgetExhausted` is `end`. To raise the
+  /// budget use campaigns.fund, which also works while the campaign runs. Each call moves money, so
+  /// send an Idempotency-Key. Money returns to the business, so nothing counts against the daily
+  /// spending cap. dry_run=true checks and answers what would move.
+  ///
+  /// Operation `campaigns.budget.lower`; audience business; scope `finance:write`, `money:write`;
+  /// moves money (also needs `money:write`); supports dry run.
+  Future<CampaignsBudgetLowerData> lower(
+      String id, CampaignsBudgetLowerParams params,
+      {bool dryRun = false, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'campaigns.budget.lower',
+      path: {'id': id},
+      body: params.toJson(),
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode((json) => CampaignsBudgetLowerData.fromJson(
+        json['data'] as Map<String, dynamic>));
+  }
 }
 
 /// `participations.*`
@@ -709,6 +935,9 @@ class ParticipationsResource {
   const ParticipationsResource(this._client);
 
   final ClickAmbassador _client;
+
+  ParticipationsShortlistResource get shortlist =>
+      ParticipationsShortlistResource(_client);
 
   ParticipationsTagsResource get tags => ParticipationsTagsResource(_client);
 
@@ -721,7 +950,11 @@ class ParticipationsResource {
   ///
   /// Everyone who joined, applied to or was invited into one campaign, with the creator's public
   /// identity. Filter by status (`applied` and `pending_approval` are the ones waiting for a
-  /// decision). Reads only.
+  /// decision; `waitlisted` ones are accepted and waiting for a seat under
+  /// eligibility.maxActiveCreators) and by `shortlisted`. Each row carries a `score`, 0 to 100,
+  /// computed when read from records only (verified audience 20, verified views 25, approval rate
+  /// 25, completed campaigns 15, a category the campaign asks for 15), with its parts; `sort=score`
+  /// puts the strongest first. Reads only.
   ///
   /// Operation `participations.list`; audience business; scope `participations:read`.
   Future<ListPage<ParticipationsListItem>> list(
@@ -729,6 +962,8 @@ class ParticipationsResource {
       int? limit,
       int? offset,
       String? status,
+      bool? shortlisted,
+      String? sort,
       RequestOptions? options}) async {
     final response = await _client.execute(
       'participations.list',
@@ -736,7 +971,9 @@ class ParticipationsResource {
         'limit': limit?.toString(),
         'offset': offset?.toString(),
         'campaignId': campaignId,
-        'status': status
+        'status': status,
+        'shortlisted': shortlisted?.toString(),
+        'sort': sort
       },
       options: options,
     );
@@ -750,6 +987,8 @@ class ParticipationsResource {
       int? limit,
       int? offset,
       String? status,
+      bool? shortlisted,
+      String? sort,
       RequestOptions? options}) {
     return _client.paginate(
       'participations.list',
@@ -757,7 +996,9 @@ class ParticipationsResource {
         'limit': limit?.toString(),
         'offset': offset?.toString(),
         'campaignId': campaignId,
-        'status': status
+        'status': status,
+        'shortlisted': shortlisted?.toString(),
+        'sort': sort
       },
       style: PaginationStyle.offset,
       item: (e) => ParticipationsListItem.fromJson(e as Map<String, dynamic>),
@@ -769,12 +1010,23 @@ class ParticipationsResource {
   ///
   /// Accepts a creator who applied: they become an active participant, are told, and can start
   /// publishing or referring. From then on what they earn is charged to the campaign budget.
+  /// `terms` sets this creator's own pay in the same step (the shape participations.terms.set
+  /// takes); `rateCardId` does the same from a saved rate card (rate_cards.list). Only that creator
+  /// sees their terms. When the campaign has eligibility.maxActiveCreators and every seat is taken,
+  /// the creator becomes `waitlisted` instead and gets the next seat that frees; approving a
+  /// `waitlisted` creator seats them when one is free.
   ///
-  /// Operation `participations.approve`; audience business; scope `participations:write`.
-  Future<Participation> approve(String id, {RequestOptions? options}) async {
+  /// Operation `participations.approve`; audience business; scope `participations:write`; supports
+  /// dry run.
+  Future<Participation> approve(String id,
+      {ParticipationsApproveParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'participations.approve',
       path: {'id': id},
+      body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -783,16 +1035,22 @@ class ParticipationsResource {
 
   /// Reject an application
   ///
-  /// Declines a creator's application; they are told, with the note when one is given. The creator
-  /// cannot work on the campaign.
+  /// Declines a creator's application (or takes them off the waitlist); they are told, with the
+  /// note when one is given. The creator cannot work on the campaign. For a note you send often,
+  /// keep it as a saved reply (replies.create, replies.list) and send its text here.
+  /// `inviteToCampaignId` invites the creator to another of your campaigns in the same step.
   ///
-  /// Operation `participations.reject`; audience business; scope `participations:write`.
+  /// Operation `participations.reject`; audience business; scope `participations:write`; supports
+  /// dry run.
   Future<Participation> reject(String id,
-      {ParticipationsRejectParams? params, RequestOptions? options}) async {
+      {ParticipationsRejectParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'participations.reject',
       path: {'id': id},
       body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -805,13 +1063,17 @@ class ParticipationsResource {
   /// are told, with the reason when given. What they already earned stays owed. Reversible with
   /// participations.reinstate.
   ///
-  /// Operation `participations.suspend`; audience business; scope `participations:write`.
+  /// Operation `participations.suspend`; audience business; scope `participations:write`; supports
+  /// dry run.
   Future<Participation> suspend(String id,
-      {ParticipationsSuspendParams? params, RequestOptions? options}) async {
+      {ParticipationsSuspendParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'participations.suspend',
       path: {'id': id},
       body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -823,11 +1085,14 @@ class ParticipationsResource {
   /// Lets a suspended creator work on the campaign again; they are told. From then on what they
   /// earn is charged to the campaign budget as before.
   ///
-  /// Operation `participations.reinstate`; audience business; scope `participations:write`.
-  Future<Participation> reinstate(String id, {RequestOptions? options}) async {
+  /// Operation `participations.reinstate`; audience business; scope `participations:write`;
+  /// supports dry run.
+  Future<Participation> reinstate(String id,
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'participations.reinstate',
       path: {'id': id},
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -839,11 +1104,42 @@ class ParticipationsResource {
   /// Closes one creator's work on the campaign as done. They stop earning on it, keep what they
   /// earned, and both sides can then review each other (reviews.create). Cannot be reopened.
   ///
-  /// Operation `participations.complete`; audience business; scope `participations:write`.
-  Future<Participation> complete(String id, {RequestOptions? options}) async {
+  /// Operation `participations.complete`; audience business; scope `participations:write`; supports
+  /// dry run.
+  Future<Participation> complete(String id,
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'participations.complete',
       path: {'id': id},
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode(
+        (json) => Participation.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `participations.shortlist.*`
+class ParticipationsShortlistResource {
+  const ParticipationsShortlistResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// Shortlist an application, or take it off the shortlist
+  ///
+  /// Marks an application that is still waiting (`applied`, `pending_approval` or `waitlisted`) for
+  /// your own queue; filter participations.list with `shortlisted=true`. The creator never sees it
+  /// and still reads as applied. Free.
+  ///
+  /// Operation `participations.shortlist.set`; audience business; scope `participations:write`;
+  /// supports dry run.
+  Future<Participation> set(String id, ParticipationsShortlistSetParams params,
+      {bool dryRun = false, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'participations.shortlist.set',
+      path: {'id': id},
+      body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -862,13 +1158,15 @@ class ParticipationsTagsResource {
   /// Sets the organization's private labels on one participant (for sorting the participant list).
   /// Replaces the whole set; send an empty list to clear. The creator never sees them. Free.
   ///
-  /// Operation `participations.tags.set`; audience business; scope `participations:write`.
+  /// Operation `participations.tags.set`; audience business; scope `participations:write`; supports
+  /// dry run.
   Future<Participation> set(String id, ParticipationsTagsSetParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'participations.tags.set',
       path: {'id': id},
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -890,13 +1188,14 @@ class ParticipationsTermsResource {
   /// terms. Applies to what is earned from now on, charged to the campaign budget at the new rate.
   ///
   /// Operation `participations.terms.set`; audience business; scope `participations:write`,
-  /// `money:write`; moves money (also needs `money:write`).
+  /// `money:write`; moves money (also needs `money:write`); supports dry run.
   Future<Participation> set(String id, ParticipationsTermsSetParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'participations.terms.set',
       path: {'id': id},
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -930,6 +1229,73 @@ class ParticipationsActivityBonusResource {
     return response.decode((json) =>
         ParticipationsActivityBonusPayData.fromJson(
             json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `rate_cards.*`
+class RateCardsResource {
+  const RateCardsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// The organization's saved rate cards
+  ///
+  /// Named pay terms (up to 30), like "VIP: $1.50 CPM", kept next to the saved replies. Approve an
+  /// applicant on one with participations.approve and `rateCardId`: its terms become that creator's
+  /// own pay, shown to that creator only. Reads only.
+  ///
+  /// Operation `rate_cards.list`; audience business; scope `organization:read`.
+  Future<List<RateCard>> list({RequestOptions? options}) async {
+    final response = await _client.execute(
+      'rate_cards.list',
+      options: options,
+    );
+    return response.decode((json) => (json['data'] as List<dynamic>)
+        .map((e0) => RateCard.fromJson(e0 as Map<String, dynamic>))
+        .toList());
+  }
+
+  /// Add or replace a saved rate card
+  ///
+  /// Stores named pay terms for the whole organization under the id you choose (replaces the card
+  /// with that id). `terms` is checked as a creator's own pay for `campaignType`: clipping takes
+  /// any of cpmCents, tiers, maxPayoutPerPublicationCents, maxPayoutPerCreatorCents,
+  /// publicationBonusCents; ambassador takes `model`. Saving a card changes nobody's pay: creators
+  /// already approved on it keep the terms they were given. At most 30. Returns every card.
+  ///
+  /// Operation `rate_cards.save`; audience business; scope `organization:write`; supports dry run.
+  Future<List<RateCard>> save(String rateCardId, RateCardsSaveParams params,
+      {bool dryRun = false, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'rate_cards.save',
+      path: {'rateCardId': rateCardId},
+      body: params.toJson(),
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode((json) => (json['data'] as List<dynamic>)
+        .map((e0) => RateCard.fromJson(e0 as Map<String, dynamic>))
+        .toList());
+  }
+
+  /// Delete a saved rate card
+  ///
+  /// Removes the card for the whole organization. Creators approved on it keep their terms. Returns
+  /// the cards that remain.
+  ///
+  /// Operation `rate_cards.delete`; audience business; scope `organization:write`; destructive;
+  /// supports dry run.
+  Future<List<RateCard>> delete(String rateCardId,
+      {bool dryRun = false, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'rate_cards.delete',
+      path: {'rateCardId': rateCardId},
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode((json) => (json['data'] as List<dynamic>)
+        .map((e0) => RateCard.fromJson(e0 as Map<String, dynamic>))
+        .toList());
   }
 }
 
@@ -987,17 +1353,23 @@ class InvitationsResource {
   ///
   /// Also in bulk: a list of email addresses, one of the organization's creator lists, or the
   /// creators of another of its campaigns (`target.kind` emails, list, campaign). With
-  /// `followUpDays` an unanswered invitation is sent again by itself. Invites up to 500 creators by
-  /// id (each is notified), one email address (an email is sent), or makes an open link anyone can
-  /// accept. Creators already invited or participating are skipped and listed in skippedCreatorIds.
-  /// Free; nothing is owed until an invited creator earns.
+  /// `followUpDays` an unanswered invitation is sent again by itself; `steps` makes that a sequence
+  /// with a message per step, and `variantB` splits the recipients evenly between two subjects or
+  /// messages (counts: invitations.stats). Every step goes out as an in-app notification and an
+  /// email: no platform lets us send a direct message to a social account, so there is no DM step.
+  /// A sequence stops when the creator joins, declines or writes to you. Invites up to 500 creators
+  /// by id (each is notified), one email address (an email is sent), or makes an open link anyone
+  /// can accept. Creators already invited or participating are skipped and listed in
+  /// skippedCreatorIds. Free; nothing is owed until an invited creator earns.
   ///
-  /// Operation `invitations.create`; audience business; scope `invitations:write`.
+  /// Operation `invitations.create`; audience business; scope `invitations:write`; supports dry
+  /// run.
   Future<InvitationsCreateResponse> create(InvitationsCreateParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'invitations.create',
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) => InvitationsCreateResponse.fromJson(json));
@@ -1008,11 +1380,14 @@ class InvitationsResource {
   /// Withdraws a pending invitation: its link stops working. An invitation that was already
   /// accepted is not undone.
   ///
-  /// Operation `invitations.revoke`; audience business; scope `invitations:write`; destructive.
-  Future<Invitation> revoke(String id, {RequestOptions? options}) async {
+  /// Operation `invitations.revoke`; audience business; scope `invitations:write`; destructive;
+  /// supports dry run.
+  Future<Invitation> revoke(String id,
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'invitations.revoke',
       path: {'id': id},
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -1025,17 +1400,42 @@ class InvitationsResource {
   /// invitation when it had expired. For pending or expired invitations; an accepted or revoked one
   /// answers 409. Free.
   ///
-  /// Operation `invitations.resend`; audience business; scope `invitations:write`.
+  /// Operation `invitations.resend`; audience business; scope `invitations:write`; supports dry
+  /// run.
   Future<Invitation> resend(String id,
-      {InvitationsResendParams? params, RequestOptions? options}) async {
+      {InvitationsResendParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'invitations.resend',
       path: {'id': id},
       body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
         (json) => Invitation.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Counts per send, per variant and per step of a campaign's invitations
+  ///
+  /// For each send (one invitations.create call to creators or email addresses), newest first: how
+  /// many invitations each step went out for, and how many were opened and accepted at that step,
+  /// per variant. Step 0 is the invitation, step n its n-th follow-up. `opened` counts invitations
+  /// whose page was opened, at the step current when it first was; we do not see whether an email
+  /// was opened, and a creator can join from the app without opening the page. Reads only.
+  ///
+  /// Operation `invitations.stats`; audience business; scope `invitations:read`.
+  Future<List<InvitationSendStats>> stats(
+      {required String campaignId, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'invitations.stats',
+      query: {'campaignId': campaignId},
+      options: options,
+    );
+    return response.decode((json) => (json['data'] as List<dynamic>)
+        .map((e0) => InvitationSendStats.fromJson(e0 as Map<String, dynamic>))
+        .toList());
   }
 }
 
@@ -1114,13 +1514,16 @@ class DraftsResource {
   /// draft backs one publication. Needs the member to review content; moves no money. A note is
   /// optional.
   ///
-  /// Operation `drafts.approve`; audience business; scope `publications:write`.
+  /// Operation `drafts.approve`; audience business; scope `publications:write`; supports dry run.
   Future<ContentDraft> approve(String id,
-      {DraftsApproveParams? params, RequestOptions? options}) async {
+      {DraftsApproveParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'drafts.approve',
       path: {'id': id},
       body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -1133,13 +1536,17 @@ class DraftsResource {
   /// creator answers with a new version. Allowed `config.approval.maxRevisions` times per draft,
   /// then it must be approved or rejected (409).
   ///
-  /// Operation `drafts.request_changes`; audience business; scope `publications:write`.
+  /// Operation `drafts.request_changes`; audience business; scope `publications:write`; supports
+  /// dry run.
   Future<ContentDraft> requestChanges(String id,
-      {DraftsRequestChangesParams? params, RequestOptions? options}) async {
+      {DraftsRequestChangesParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'drafts.request_changes',
       path: {'id': id},
       body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -1150,13 +1557,16 @@ class DraftsResource {
   ///
   /// Ends this draft with a reason the creator reads. The creator can send a different draft.
   ///
-  /// Operation `drafts.reject`; audience business; scope `publications:write`.
+  /// Operation `drafts.reject`; audience business; scope `publications:write`; supports dry run.
   Future<ContentDraft> reject(String id,
-      {DraftsRejectParams? params, RequestOptions? options}) async {
+      {DraftsRejectParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'drafts.reject',
       path: {'id': id},
       body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -1171,12 +1581,14 @@ class DraftsResource {
   /// is not one of the organization's drafts fails the whole call with 404. Approving pays a
   /// campaign's sample fee where one is set.
   ///
-  /// Operation `drafts.bulk_review`; audience business; scope `publications:write`.
+  /// Operation `drafts.bulk_review`; audience business; scope `publications:write`; supports dry
+  /// run.
   Future<DraftsBulkReviewData> bulkReview(DraftsBulkReviewParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'drafts.bulk_review',
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
@@ -1189,6 +1601,13 @@ class PublicationsResource {
   const PublicationsResource(this._client);
 
   final ClickAmbassador _client;
+
+  PublicationsAdCodesResource get adCodes =>
+      PublicationsAdCodesResource(_client);
+
+  PublicationsAdCodeResource get adCode => PublicationsAdCodeResource(_client);
+
+  PublicationsViewsResource get views => PublicationsViewsResource(_client);
 
   PublicationsMetricsResource get metrics =>
       PublicationsMetricsResource(_client);
@@ -1263,6 +1682,27 @@ class PublicationsResource {
     );
   }
 
+  /// A campaign's verified clips totalled by angle
+  ///
+  /// For comparing the brief's angles: per angle (`brief.angles[].id`) the number of verified
+  /// clips, their views and what they earned, most viewed first, and within each angle the same per
+  /// hook (`hooks`) for the clips whose creator said which hook they used. Clips that named no
+  /// angle are the row whose `angle` is null. The clips themselves: publications.list with `angle`.
+  /// Reads only.
+  ///
+  /// Operation `publications.by_angle`; audience business; scope `publications:read`.
+  Future<List<AngleTotals>> byAngle(
+      {required String campaignId, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'publications.by_angle',
+      query: {'campaignId': campaignId},
+      options: options,
+    );
+    return response.decode((json) => (json['data'] as List<dynamic>)
+        .map((e0) => AngleTotals.fromJson(e0 as Map<String, dynamic>))
+        .toList());
+  }
+
   /// Approve, reject, flag or send back a publication
   ///
   /// Decides on a submitted clip. `approve` verifies it, so its views earn from the campaign
@@ -1271,14 +1711,15 @@ class PublicationsResource {
   /// approval credits at once counts against the token's daily cap; passing it undoes the call.
   ///
   /// Operation `publications.review`; audience business; scope `publications:write`, `money:write`;
-  /// moves money (also needs `money:write`).
+  /// moves money (also needs `money:write`); supports dry run.
   Future<PublicationsReviewData> review(
       String id, PublicationsReviewParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'publications.review',
       path: {'id': id},
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
@@ -1304,6 +1745,94 @@ class PublicationsResource {
   }
 }
 
+/// `publications.ad_codes.*`
+class PublicationsAdCodesResource {
+  const PublicationsAdCodesResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// The status board of ad codes
+  ///
+  /// Every verified clip in the organization's campaigns that run clips as paid ads
+  /// (`config.rights.paidAds`), with where its ad code (a TikTok Spark Ads code, a Meta partnership
+  /// ad code) stands, and the count per status. The creator is asked for the code when the clip is
+  /// verified and reminded once, three days later, if none arrived. What needs doing comes first:
+  /// missing, expired, expiring, received, used. `campaignId` narrows to one campaign. Reads only.
+  ///
+  /// Operation `publications.ad_codes.list`; audience business; scope `publications:read`.
+  Future<AdCodeBoard> list(
+      {String? campaignId, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'publications.ad_codes.list',
+      query: {'campaignId': campaignId},
+      options: options,
+    );
+    return response.decode(
+        (json) => AdCodeBoard.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `publications.ad_code.*`
+class PublicationsAdCodeResource {
+  const PublicationsAdCodeResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// Mark a clip's ad code as used, or take the mark back
+  ///
+  /// Records that the organization has put the clip's ad code into an ad, so the board
+  /// (publications.ad_codes.list) stops listing it as waiting; `used: false` takes the mark back.
+  /// Refused (409) while the creator has given no code. A new code from the creator clears the
+  /// mark. Needs a member who reviews content. Moves no money.
+  ///
+  /// Operation `publications.ad_code.mark_used`; audience business; scope `publications:write`;
+  /// supports dry run.
+  Future<PublicationsAdCodeMarkUsedData> markUsed(
+      String id, PublicationsAdCodeMarkUsedParams params,
+      {bool dryRun = false, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'publications.ad_code.mark_used',
+      path: {'id': id},
+      body: params.toJson(),
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode((json) => PublicationsAdCodeMarkUsedData.fromJson(
+        json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `publications.views.*`
+class PublicationsViewsResource {
+  const PublicationsViewsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// Approve a clip's views so they earn
+  ///
+  /// For a campaign whose `config.controls` hold a creator's views for review (`views: review`):
+  /// lets the clip's views up to `views` earn (all it has now when absent) and settles it.
+  /// `approvedViews` on the publication is what was approved; views beyond it wait for the next
+  /// approval. On a clip whose views are not held this changes nothing.
+  ///
+  /// Operation `publications.views.approve`; audience business; scope `publications:write`,
+  /// `money:write`; moves money (also needs `money:write`); supports dry run.
+  Future<PublicationsViewsApproveData> approve(String id,
+      {PublicationsViewsApproveParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
+    final response = await _client.execute(
+      'publications.views.approve',
+      path: {'id': id},
+      body: params?.toJson(),
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode((json) => PublicationsViewsApproveData.fromJson(
+        json['data'] as Map<String, dynamic>));
+  }
+}
+
 /// `publications.metrics.*`
 class PublicationsMetricsResource {
   const PublicationsMetricsResource(this._client);
@@ -1318,14 +1847,15 @@ class PublicationsMetricsResource {
   /// What is credited counts against the token's daily cap; passing it undoes the call.
   ///
   /// Operation `publications.metrics.record`; audience business; scope `publications:write`,
-  /// `money:write`; moves money (also needs `money:write`).
+  /// `money:write`; moves money (also needs `money:write`); supports dry run.
   Future<PublicationsMetricsRecordData> record(
       String id, PublicationsMetricsRecordParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'publications.metrics.record',
       path: {'id': id},
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) => PublicationsMetricsRecordData.fromJson(
@@ -1611,12 +2141,13 @@ class DisputesResource {
   /// rule_violation). The platform's team decides and both sides see the decision; no money moves
   /// by opening a dispute. One open dispute per record: a second answers 409.
   ///
-  /// Operation `disputes.open`; audience business; scope `finance:write`.
+  /// Operation `disputes.open`; audience business; scope `finance:write`; supports dry run.
   Future<Dispute> open(DisputesOpenParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'disputes.open',
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -1658,6 +2189,12 @@ class AnalyticsCampaignResource {
 
   final ClickAmbassador _client;
 
+  AnalyticsCampaignFunnelResource get funnel =>
+      AnalyticsCampaignFunnelResource(_client);
+
+  AnalyticsCampaignClipsResource get clips =>
+      AnalyticsCampaignClipsResource(_client);
+
   /// Campaign analytics
   ///
   /// Performance of one campaign over a date range: views, publications and cost per thousand views
@@ -1676,6 +2213,61 @@ class AnalyticsCampaignResource {
       options: options,
     );
     return response.decode((json) => json['data']);
+  }
+}
+
+/// `analytics.campaign.funnel.*`
+class AnalyticsCampaignFunnelResource {
+  const AnalyticsCampaignFunnelResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// Funnel per creator, angle and platform, with CAC and ROAS
+  ///
+  /// The clip funnel of analytics.campaign.clips.get added up: `totals`, and one row per creator,
+  /// per angle and per platform, each most viewed first, from views to clicks, sign-ups, paying
+  /// customers and revenue, with `cacCents` (cost per paying customer) and `roas` (revenue per unit
+  /// spent) where both sides are known and null otherwise. Customers reach a clip through Click
+  /// Ambassador's own attribution (a program on another platform, reported with the click id) or,
+  /// for a Referalli program, through the clip id its link carries as the sub-ID, read back from
+  /// Referalli within the hour; `customersByClip` says whether they are known yet. For a clipping
+  /// campaign with a linked referral program. Reads only.
+  ///
+  /// Operation `analytics.campaign.funnel.get`; audience business; scope `analytics:read`.
+  Future<CampaignFunnel> get(String id, {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'analytics.campaign.funnel.get',
+      path: {'id': id},
+      options: options,
+    );
+    return response.decode((json) =>
+        CampaignFunnel.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `analytics.campaign.clips.*`
+class AnalyticsCampaignClipsResource {
+  const AnalyticsCampaignClipsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// Funnel per clip
+  ///
+  /// For a clipping campaign with a linked referral program (`config.referralCampaignId`): every
+  /// clip, most viewed first, from views to clicks on its own referral link to sign-ups, paying
+  /// customers and revenue, with its creator and angle, so cost per paying customer can be compared
+  /// per clip, angle and creator. Numbers that are not known are null; see `customersByClip`. Reads
+  /// only.
+  ///
+  /// Operation `analytics.campaign.clips.get`; audience business; scope `analytics:read`.
+  Future<ClipFunnel> get(String id, {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'analytics.campaign.clips.get',
+      path: {'id': id},
+      options: options,
+    );
+    return response.decode(
+        (json) => ClipFunnel.fromJson(json['data'] as Map<String, dynamic>));
   }
 }
 
@@ -1709,6 +2301,260 @@ class AnalyticsOrganizationResource {
   }
 }
 
+/// `reports.*`
+class ReportsResource {
+  const ReportsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  ReportsCampaignsResource get campaigns => ReportsCampaignsResource(_client);
+
+  ReportsSettingsResource get settings => ReportsSettingsResource(_client);
+
+  ReportsScheduleResource get schedule => ReportsScheduleResource(_client);
+
+  ReportsDigestResource get digest => ReportsDigestResource(_client);
+}
+
+/// `reports.campaigns.*`
+class ReportsCampaignsResource {
+  const ReportsCampaignsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// The campaign report: spend, views, clips, creators and referral totals per campaign
+  ///
+  /// One row per published campaign over a date range (default: the last seven full days, UTC):
+  /// what was charged to its budget, views gained on verified clips, how many clips and creators,
+  /// referral clicks, conversions, attributed revenue and commission. This is the table the weekly
+  /// report mails (reports.schedule.set). Send `Accept: text/csv` for it as a CSV file. Reads only.
+  ///
+  /// Operation `reports.campaigns.get`; audience business; scope `analytics:read`; CSV through
+  /// `rawRequest` with `headers: {'Accept': 'text/csv'}`.
+  Future<List<CampaignReportRow>> get(
+      {String? from, String? to, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'reports.campaigns.get',
+      query: {'from': from, 'to': to},
+      options: options,
+    );
+    return response.decode((json) => (json['data'] as List<dynamic>)
+        .map((e0) => CampaignReportRow.fromJson(e0 as Map<String, dynamic>))
+        .toList());
+  }
+}
+
+/// `reports.settings.*`
+class ReportsSettingsResource {
+  const ReportsSettingsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// What the organization has scheduled: weekly report, daily digest, data push
+  ///
+  /// The weekly report's day and recipients, the daily Slack or Discord digest (which service, the
+  /// hour, when it last went out and why it last failed) and the bucket the weekly data push goes
+  /// to. Secrets (the webhook address, the bucket's secret key) are never returned. Needs a member
+  /// who manages the organization. Reads only.
+  ///
+  /// Operation `reports.settings.get`; audience business; scope `organization:read`.
+  Future<ReportingSettings> get({RequestOptions? options}) async {
+    final response = await _client.execute(
+      'reports.settings.get',
+      options: options,
+    );
+    return response.decode((json) =>
+        ReportingSettings.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `reports.schedule.*`
+class ReportsScheduleResource {
+  const ReportsScheduleResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// Schedule the weekly report by email, or switch it off
+  ///
+  /// Every week on `weekday` (UTC) the recipients are mailed the organization's campaign report for
+  /// the seven days before, with a link to the same table as a CSV file (reports.campaigns.get
+  /// returns it on demand). Recipients are members of the organization; left out, the report goes
+  /// to the token's holder. The first report goes out the next time the weekday comes round; each
+  /// week is sent once. `enabled: false` switches it off. Needs a member who manages the
+  /// organization. Free.
+  ///
+  /// Operation `reports.schedule.set`; audience business; scope `organization:write`; supports dry
+  /// run.
+  Future<ReportingSettings> set(
+      {ReportsScheduleSetParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
+    final response = await _client.execute(
+      'reports.schedule.set',
+      body: params?.toJson(),
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode((json) =>
+        ReportingSettings.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `reports.digest.*`
+class ReportsDigestResource {
+  const ReportsDigestResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// Send a daily digest to Slack or Discord, or switch it off
+  ///
+  /// Once a day, from `hourUtc` on, the last 24 hours are posted to the incoming webhook: new
+  /// applications, drafts waiting for review, spend and the clip that gained the most views. A day
+  /// in which nothing happened posts nothing; a post that fails is not repeated that day and is
+  /// shown as `lastError` in reports.settings.get. `url` must be a Slack incoming webhook
+  /// (https://hooks.slack.com/services/...) or a Discord webhook
+  /// (https://discord.com/api/webhooks/...): no other address is accepted. It is stored encrypted
+  /// and never returned. `url: null` switches the digest off. Try the address with
+  /// reports.digest.test. Needs a member who manages the organization. Free.
+  ///
+  /// Operation `reports.digest.set`; audience business; scope `organization:write`; supports dry
+  /// run.
+  Future<ReportingSettings> set(ReportsDigestSetParams params,
+      {bool dryRun = false, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'reports.digest.set',
+      body: params.toJson(),
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode((json) =>
+        ReportingSettings.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Post a test line to the digest's webhook
+  ///
+  /// Posts one line to the saved Slack or Discord webhook now, or to `url` to try an address before
+  /// saving it (same rule: Slack's or Discord's webhook host only), and answers whether it was
+  /// accepted (`ok`) or what came back (`error`). It counts as no digest and saves nothing. Answers
+  /// `conflict` when no webhook is saved and none is sent. It really posts, so there is no dry run.
+  ///
+  /// Operation `reports.digest.test`; audience business; scope `organization:write`.
+  Future<ReportsDigestTestData> test(
+      {ReportsDigestTestParams? params, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'reports.digest.test',
+      body: params?.toJson(),
+      options: options,
+    );
+    return response.decode((json) =>
+        ReportsDigestTestData.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `exports.*`
+class ExportsResource {
+  const ExportsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  ExportsBucketResource get bucket => ExportsBucketResource(_client);
+
+  /// Export one dataset of the organization as CSV
+  ///
+  /// Every row the organization has of one kind: `publications` (each clip with views and what it
+  /// earned), `participations`, `conversions`, or `earnings` (the ledger: gross, fee and net per
+  /// earning; needs the scope finance:read and the finance.manage permission). Ids are stable,
+  /// money is integer cents, times are ISO 8601 UTC. Send `Accept: text/csv` for the file itself;
+  /// otherwise the same text arrives as `csv`. For a download address instead, or a push to your
+  /// own bucket, see exports.create. Reads only.
+  ///
+  /// Operation `exports.get`; audience business; scope `analytics:read`; CSV through `rawRequest`
+  /// with `headers: {'Accept': 'text/csv'}`.
+  Future<DatasetExport> get(String dataset, {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'exports.get',
+      path: {'dataset': dataset},
+      options: options,
+    );
+    return response.decode(
+        (json) => DatasetExport.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Export datasets as download links, or push them to the organization's bucket now
+  ///
+  /// Needs a member who manages the organization. `destination: "link"` (default) writes each
+  /// chosen dataset to Click Ambassador's file storage and answers one download address per file,
+  /// good for 15 minutes (`unsupported` on a server without file storage: use exports.get).
+  /// `destination: "bucket"` writes all four datasets to the bucket saved with exports.bucket.set,
+  /// as `<prefix>/<Monday of this week>/<dataset>.csv`, replacing an earlier push of the week: the
+  /// same push that runs by itself every week; it answers `conflict` without a saved bucket.
+  /// `earnings` needs the scope finance:read and the finance.manage permission. Files are written
+  /// for real, so there is no dry run. Direct delivery to BigQuery is not offered: load the CSV
+  /// files from your bucket.
+  ///
+  /// Operation `exports.create`; audience business; scope `analytics:read`.
+  Future<ExportResult> create(
+      {ExportsCreateParams? params, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'exports.create',
+      body: params?.toJson(),
+      options: options,
+    );
+    return response.decode(
+        (json) => ExportResult.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `exports.bucket.*`
+class ExportsBucketResource {
+  const ExportsBucketResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// Save the organization's own bucket for the weekly data push
+  ///
+  /// Every week (from Monday, UTC) the four datasets of exports.get are written to this
+  /// S3-compatible bucket (Amazon S3, Cloudflare R2, MinIO and the like), as
+  /// `<prefix>/<Monday>/<dataset>.csv`. The endpoint is a public https address; the key needs
+  /// permission to put objects under the prefix and nothing else. The secret key is stored
+  /// encrypted and never returned; leave it out to keep the saved one. Saving does not contact the
+  /// bucket: exports.create with `destination: "bucket"` pushes now and proves the settings. A push
+  /// that fails is told to the organization's managers and shown as `lastError`. Needs a member who
+  /// manages the organization. Free.
+  ///
+  /// Operation `exports.bucket.set`; audience business; scope `organization:write`; supports dry
+  /// run.
+  Future<ReportingSettings> set(ExportsBucketSetParams params,
+      {bool dryRun = false, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'exports.bucket.set',
+      body: params.toJson(),
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode((json) =>
+        ReportingSettings.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Forget the organization's bucket and stop the weekly push
+  ///
+  /// Deletes the saved bucket settings and its secret key. Nothing more is pushed; files already in
+  /// the bucket are not touched.
+  ///
+  /// Operation `exports.bucket.remove`; audience business; scope `organization:write`; destructive;
+  /// supports dry run.
+  Future<ReportingSettings> remove(
+      {bool dryRun = false, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'exports.bucket.remove',
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode((json) =>
+        ReportingSettings.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
 /// `creators.*`
 class CreatorsResource {
   const CreatorsResource(this._client);
@@ -1739,6 +2585,7 @@ class CreatorsResource {
       String? country,
       String? audienceCountry,
       int? minAudiencePercent,
+      bool? verifiedAudience,
       String? language,
       bool? verified,
       int? minVerifiedViews,
@@ -1758,6 +2605,7 @@ class CreatorsResource {
         'country': country,
         'audienceCountry': audienceCountry,
         'minAudiencePercent': minAudiencePercent?.toString(),
+        'verifiedAudience': verifiedAudience?.toString(),
         'language': language,
         'verified': verified?.toString(),
         'minVerifiedViews': minVerifiedViews?.toString(),
@@ -1782,6 +2630,7 @@ class CreatorsResource {
       String? country,
       String? audienceCountry,
       int? minAudiencePercent,
+      bool? verifiedAudience,
       String? language,
       bool? verified,
       int? minVerifiedViews,
@@ -1801,6 +2650,7 @@ class CreatorsResource {
         'country': country,
         'audienceCountry': audienceCountry,
         'minAudiencePercent': minAudiencePercent?.toString(),
+        'verifiedAudience': verifiedAudience?.toString(),
         'language': language,
         'verified': verified?.toString(),
         'minVerifiedViews': minVerifiedViews?.toString(),
@@ -1838,17 +2688,91 @@ class CreatorsResource {
   /// Puts the creator on the organization's Saved list (created on first use) or takes them off it.
   /// Saving also starts the organization's record of the creator as a prospect. Free.
   ///
-  /// Operation `creators.save`; audience business; scope `creators:write`.
+  /// Operation `creators.save`; audience business; scope `creators:write`; supports dry run.
   Future<CreatorsSaveData> save(String creatorId, CreatorsSaveParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'creators.save',
       path: {'creatorId': creatorId},
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
         CreatorsSaveData.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Creators like @x
+  ///
+  /// Ranks the directory by likeness to one creator, named by `creatorId` or by `handle` (their
+  /// username here or a social handle). `similarity` is 0 to 100, the points earned as a percent of
+  /// the points possible, from what Click Ambassador holds: shared categories (30), shared
+  /// platforms (15), the same follower band by their largest known count (20), the same level (10),
+  /// and, only when both creators' audience figures were read from the platform's own analytics,
+  /// the overlap of their audience countries (15), the same largest age group (5) and the share of
+  /// women (5). A part that cannot be compared has max 0. It does not look at the content of their
+  /// videos or at engagement: we hold neither. Creators with nothing in common are left out. Reads
+  /// only.
+  ///
+  /// Operation `creators.similar`; audience business; scope `creators:read`.
+  Future<CreatorsSimilarData> similar(
+      {String? creatorId,
+      String? handle,
+      int? limit,
+      RequestOptions? options}) async {
+    final response = await _client.execute(
+      'creators.similar',
+      query: {
+        'creatorId': creatorId,
+        'handle': handle,
+        'limit': limit?.toString()
+      },
+      options: options,
+    );
+    return response.decode((json) =>
+        CreatorsSimilarData.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Export the organization's creator records as CSV
+  ///
+  /// Every creator the organization tracks, one row each: username, displayName, platform and
+  /// handle of their largest account, pipelineStatus, tags (separated by semicolons), notes,
+  /// source, preferredCompensation, owner (the member's email) and one column per custom field. The
+  /// `email` column is for importing and is always empty: a creator's address is not given out.
+  /// Send `Accept: text/csv` for the file itself; otherwise the text comes in `data.csv`. Reads
+  /// only.
+  ///
+  /// Operation `creators.export`; audience business; scope `creators:read`.
+  Future<CreatorsExportData> export({RequestOptions? options}) async {
+    final response = await _client.execute(
+      'creators.export',
+      options: options,
+    );
+    return response.decode((json) =>
+        CreatorsExportData.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Update the organization's creator records from CSV
+  ///
+  /// Takes CSV text with a header row: the columns of creators.export, any subset in any order.
+  /// Each row is matched to a creator already on Click Ambassador by `platform` and `handle`, else
+  /// by `username`, else by `email`; a row that matches nobody is listed in `unmatched` and nothing
+  /// is created for it (no accounts, no invitations: use invitations.create with emails or handles
+  /// for people who are not here yet). Empty cells change nothing; `tags` replace the creator's
+  /// tags; `owner` is a member's email. Up to 2,000 rows and 900 KB per call. Private to the
+  /// organization. Free.
+  ///
+  /// Operation `creators.import`; audience business; scope `creators:write`; supports dry run.
+  Future<CreatorsImportData> import(CreatorsImportParams params,
+      {bool dryRun = false, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'creators.import',
+      body: params.toJson(),
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode((json) =>
+        CreatorsImportData.fromJson(json['data'] as Map<String, dynamic>));
   }
 }
 
@@ -1860,17 +2784,22 @@ class CreatorsNotesResource {
 
   /// Edit the organization's private notes about a creator
   ///
-  /// Sets notes, tags, where the creator was found and the pay they prefer. Only the fields sent
-  /// change; the first call starts the organization's record of the creator as a prospect. The
-  /// creator never sees any of it. Free.
+  /// Sets notes, tags, where the creator was found, the pay they prefer, the member who owns the
+  /// relationship and the values of your custom fields (creator_fields.set defines them). Only the
+  /// fields sent change; the first call starts the organization's record of the creator as a
+  /// prospect. The creator never sees any of it. Free.
   ///
-  /// Operation `creators.notes.update`; audience business; scope `creators:write`.
+  /// Operation `creators.notes.update`; audience business; scope `creators:write`; supports dry
+  /// run.
   Future<CreatorRelationship> update(String creatorId,
-      {CreatorsNotesUpdateParams? params, RequestOptions? options}) async {
+      {CreatorsNotesUpdateParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'creators.notes.update',
       path: {'creatorId': creatorId},
       body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
@@ -1890,14 +2819,16 @@ class CreatorsPipelineResource {
   /// backwards. Invitations, applications and approvals also advance it on their own. Private to
   /// the organization. Free.
   ///
-  /// Operation `creators.pipeline.set`; audience business; scope `creators:write`.
+  /// Operation `creators.pipeline.set`; audience business; scope `creators:write`; supports dry
+  /// run.
   Future<CreatorRelationship> set(
       String creatorId, CreatorsPipelineSetParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'creators.pipeline.set',
       path: {'creatorId': creatorId},
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
@@ -1983,12 +2914,13 @@ class CreatorListsResource {
   /// Makes an empty named list to collect creators in, for example a shortlist to invite together
   /// (read its members and pass their ids to invitations.create). Free.
   ///
-  /// Operation `creator_lists.create`; audience business; scope `creators:write`.
+  /// Operation `creator_lists.create`; audience business; scope `creators:write`; supports dry run.
   Future<CreatorList> create(CreatorListsCreateParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'creator_lists.create',
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -2017,13 +2949,14 @@ class CreatorListsResource {
   ///
   /// Changes the list's name; its members stay.
   ///
-  /// Operation `creator_lists.rename`; audience business; scope `creators:write`.
+  /// Operation `creator_lists.rename`; audience business; scope `creators:write`; supports dry run.
   Future<CreatorList> rename(String id, CreatorListsRenameParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'creator_lists.rename',
       path: {'id': id},
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -2035,12 +2968,14 @@ class CreatorListsResource {
   /// Removes the list and its memberships for good. The creators themselves, and the organization's
   /// notes and pipeline status for them, stay.
   ///
-  /// Operation `creator_lists.delete`; audience business; scope `creators:write`; destructive.
+  /// Operation `creator_lists.delete`; audience business; scope `creators:write`; destructive;
+  /// supports dry run.
   Future<CreatorListsDeleteData> delete(String id,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'creator_lists.delete',
       path: {'id': id},
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
@@ -2059,12 +2994,14 @@ class CreatorListsMembersResource {
   /// Puts the creator on the list; adding one who is already there changes nothing. Also starts the
   /// organization's record of the creator as a prospect. Free.
   ///
-  /// Operation `creator_lists.members.add`; audience business; scope `creators:write`.
+  /// Operation `creator_lists.members.add`; audience business; scope `creators:write`; supports dry
+  /// run.
   Future<CreatorListsMembersAddData> add(String id, String creatorId,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'creator_lists.members.add',
       path: {'id': id, 'creatorId': creatorId},
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) => CreatorListsMembersAddData.fromJson(
@@ -2076,12 +3013,13 @@ class CreatorListsMembersResource {
   /// Takes the creator off the list. Their notes and pipeline status stay.
   ///
   /// Operation `creator_lists.members.remove`; audience business; scope `creators:write`;
-  /// destructive.
+  /// destructive; supports dry run.
   Future<CreatorListsMembersRemoveData> remove(String id, String creatorId,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'creator_lists.members.remove',
       path: {'id': id, 'creatorId': creatorId},
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) => CreatorListsMembersRemoveData.fromJson(
@@ -2118,12 +3056,14 @@ class SavedSearchesResource {
   /// Stores a set of creator-search filters under a name, optionally with notifications when new
   /// creators match (checked about hourly). A member keeps at most 20 saved searches. Free.
   ///
-  /// Operation `saved_searches.create`; audience business; scope `creators:write`.
+  /// Operation `saved_searches.create`; audience business; scope `creators:write`; supports dry
+  /// run.
   Future<SavedSearch> create(SavedSearchesCreateParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'saved_searches.create',
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -2135,13 +3075,15 @@ class SavedSearchesResource {
   /// Switches whether the member is told about new matches. Turning it on starts from now: nothing
   /// published before is announced.
   ///
-  /// Operation `saved_searches.update`; audience business; scope `creators:write`.
+  /// Operation `saved_searches.update`; audience business; scope `creators:write`; supports dry
+  /// run.
   Future<SavedSearch> update(String id, SavedSearchesUpdateParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'saved_searches.update',
       path: {'id': id},
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -2152,16 +3094,150 @@ class SavedSearchesResource {
   ///
   /// Removes the stored search and its notifications for good.
   ///
-  /// Operation `saved_searches.delete`; audience business; scope `creators:write`; destructive.
+  /// Operation `saved_searches.delete`; audience business; scope `creators:write`; destructive;
+  /// supports dry run.
   Future<SavedSearchesDeleteData> delete(String id,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'saved_searches.delete',
       path: {'id': id},
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
         SavedSearchesDeleteData.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `creator_fields.*`
+class CreatorFieldsResource {
+  const CreatorFieldsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// The organization's custom fields on creators
+  ///
+  /// The fields your organization added to its own records about creators (up to 20), each text,
+  /// number or date. Their values are on creators.get under `customFields`, by field id. Reads
+  /// only.
+  ///
+  /// Operation `creator_fields.list`; audience business; scope `creators:read`.
+  Future<List<CreatorField>> list({RequestOptions? options}) async {
+    final response = await _client.execute(
+      'creator_fields.list',
+      options: options,
+    );
+    return response.decode((json) => (json['data'] as List<dynamic>)
+        .map((e0) => CreatorField.fromJson(e0 as Map<String, dynamic>))
+        .toList());
+  }
+
+  /// Replace the organization's custom fields on creators
+  ///
+  /// Sets the whole list of field definitions. Send a field with its `id` to keep it (and its
+  /// values) under a new label; leave `id` out to add one. A field left out is removed and its
+  /// values are no longer shown. Labels must differ: they are the column names of the CSV export
+  /// and import. Private to the organization; creators never see these. Free.
+  ///
+  /// Operation `creator_fields.set`; audience business; scope `creators:write`; destructive;
+  /// supports dry run.
+  Future<List<CreatorField>> set(CreatorFieldsSetParams params,
+      {bool dryRun = false, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'creator_fields.set',
+      body: params.toJson(),
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode((json) => (json['data'] as List<dynamic>)
+        .map((e0) => CreatorField.fromJson(e0 as Map<String, dynamic>))
+        .toList());
+  }
+}
+
+/// `creator_tasks.*`
+class CreatorTasksResource {
+  const CreatorTasksResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// The organization's tasks about creators
+  ///
+  /// To-dos your team keeps on creators, soonest due first and undated last, each with the
+  /// creator's name. Filter to one creator or to the ones still open. Reads only.
+  ///
+  /// Operation `creator_tasks.list`; audience business; scope `creators:read`.
+  Future<List<CreatorTaskWithCreator>> list(
+      {String? creatorId, bool? open, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'creator_tasks.list',
+      query: {'creatorId': creatorId, 'open': open?.toString()},
+      options: options,
+    );
+    return response.decode((json) => (json['data'] as List<dynamic>)
+        .map(
+            (e0) => CreatorTaskWithCreator.fromJson(e0 as Map<String, dynamic>))
+        .toList());
+  }
+
+  /// Add a task about a creator
+  ///
+  /// Records something a member has to do about a creator, with an optional due time. When it falls
+  /// due and is not done, the assignee (the token holder when nobody is assigned) gets one
+  /// notification and email. Starts the organization's record of the creator as a prospect when
+  /// there is none. Private to the organization. Free.
+  ///
+  /// Operation `creator_tasks.create`; audience business; scope `creators:write`; supports dry run.
+  Future<CreatorTask> create(CreatorTasksCreateParams params,
+      {bool dryRun = false, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'creator_tasks.create',
+      body: params.toJson(),
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode(
+        (json) => CreatorTask.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Edit a task, or mark it done
+  ///
+  /// Changes the title, due time or assignee, or sets `done`. Only the fields sent change. A new
+  /// due time is reminded about again; a done task never is.
+  ///
+  /// Operation `creator_tasks.update`; audience business; scope `creators:write`; supports dry run.
+  Future<CreatorTask> update(String id,
+      {CreatorTasksUpdateParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
+    final response = await _client.execute(
+      'creator_tasks.update',
+      path: {'id': id},
+      body: params?.toJson(),
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode(
+        (json) => CreatorTask.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Delete a task
+  ///
+  /// Removes one of the organization's tasks about a creator for good, done or not; no reminder is
+  /// sent for it afterwards. To keep it as history, mark it done with creator_tasks.update instead.
+  ///
+  /// Operation `creator_tasks.delete`; audience business; scope `creators:write`; destructive;
+  /// supports dry run.
+  Future<CreatorTasksDeleteData> delete(String id,
+      {bool dryRun = false, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'creator_tasks.delete',
+      path: {'id': id},
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode((json) =>
+        CreatorTasksDeleteData.fromJson(json['data'] as Map<String, dynamic>));
   }
 }
 
@@ -2200,12 +3276,13 @@ class RulesResource {
   /// `bonusCents` within the token's daily cap. The other triggers only notify. View-based triggers
   /// are for clipping campaigns.
   ///
-  /// Operation `rules.create`; audience business; scope `campaigns:write`.
+  /// Operation `rules.create`; audience business; scope `campaigns:write`; supports dry run.
   Future<AutomationRule> create(RulesCreateParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'rules.create',
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
@@ -2218,13 +3295,16 @@ class RulesResource {
   /// both. A switched-off rule does nothing until switched on again. Thresholds already announced
   /// are not announced again.
   ///
-  /// Operation `rules.update`; audience business; scope `campaigns:write`.
+  /// Operation `rules.update`; audience business; scope `campaigns:write`; supports dry run.
   Future<AutomationRule> update(String id,
-      {RulesUpdateParams? params, RequestOptions? options}) async {
+      {RulesUpdateParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'rules.update',
       path: {'id': id},
       body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
@@ -2236,11 +3316,14 @@ class RulesResource {
   /// Removes the rule for good; it stops acting at once. What it already did (approvals, bonuses)
   /// stays. To pause a rule instead, use rules.update with enabled false.
   ///
-  /// Operation `rules.delete`; audience business; scope `campaigns:write`; destructive.
-  Future<RulesDeleteData> delete(String id, {RequestOptions? options}) async {
+  /// Operation `rules.delete`; audience business; scope `campaigns:write`; destructive; supports
+  /// dry run.
+  Future<RulesDeleteData> delete(String id,
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'rules.delete',
       path: {'id': id},
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
@@ -2302,13 +3385,16 @@ class WebhooksResource {
   /// itself after 25 failed attempts in a row (`disabledAt`, `disabledReason`); events that
   /// happened while it was paused are not sent later.
   ///
-  /// Operation `webhooks.update`; audience business; scope `organization:write`.
+  /// Operation `webhooks.update`; audience business; scope `organization:write`; supports dry run.
   Future<WebhooksUpdateData> update(String id,
-      {WebhooksUpdateParams? params, RequestOptions? options}) async {
+      {WebhooksUpdateParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'webhooks.update',
       path: {'id': id},
       body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
@@ -2320,12 +3406,14 @@ class WebhooksResource {
   /// Removes the address; events already queued for it are dropped. 404 when it is not the
   /// organization's.
   ///
-  /// Operation `webhooks.delete`; audience business; scope `organization:write`; destructive.
+  /// Operation `webhooks.delete`; audience business; scope `organization:write`; destructive;
+  /// supports dry run.
   Future<WebhooksDeleteData> delete(String id,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'webhooks.delete',
       path: {'id': id},
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
@@ -2558,7 +3646,8 @@ class AssetsResource {
   ///
   /// Files and copy the organization gives creators to work with (videos, images, logos, captions),
   /// newest first. Without a filter: everything. `campaignId`: one campaign's assets.
-  /// `library=true`: only assets not tied to a campaign. Reads only.
+  /// `library=true`: only assets not tied to a campaign. An asset with `angleId` or `platform`
+  /// belongs to the kit of that angle or platform of its campaign. Reads only.
   ///
   /// Operation `assets.list`; audience business; scope `content:read`.
   Future<ListPage<Asset>> list(
@@ -2608,12 +3697,13 @@ class AssetsResource {
   /// creators with access see it at once. The asset is linked by URL; to store the file here first,
   /// see assets.upload_url. Free.
   ///
-  /// Operation `assets.create`; audience business; scope `content:write`.
+  /// Operation `assets.create`; audience business; scope `content:write`; supports dry run.
   Future<Asset> create(AssetsCreateParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'assets.create',
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response
@@ -2644,13 +3734,16 @@ class AssetsResource {
   /// Changes the fields sent and leaves the rest. Setting `campaignId` moves the asset between the
   /// library (null) and a campaign of this organization.
   ///
-  /// Operation `assets.update`; audience business; scope `content:write`.
+  /// Operation `assets.update`; audience business; scope `content:write`; supports dry run.
   Future<Asset> update(String id,
-      {AssetsUpdateParams? params, RequestOptions? options}) async {
+      {AssetsUpdateParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'assets.update',
       path: {'id': id},
       body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response
@@ -2662,11 +3755,14 @@ class AssetsResource {
   /// Removes the asset from the library and from its campaign; creators can no longer open it here.
   /// The file at its address is not touched. Cannot be undone.
   ///
-  /// Operation `assets.delete`; audience business; scope `content:write`; destructive.
-  Future<AssetsDeleteData> delete(String id, {RequestOptions? options}) async {
+  /// Operation `assets.delete`; audience business; scope `content:write`; destructive; supports dry
+  /// run.
+  Future<AssetsDeleteData> delete(String id,
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'assets.delete',
       path: {'id': id},
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
@@ -2705,12 +3801,13 @@ class ConversationsResource {
   /// this creator: a campaign the creator takes part in, an invitation or application of theirs, or
   /// an order from them. Nothing is sent and the creator sees nothing until messages.send. Free.
   ///
-  /// Operation `conversations.start`; audience business; scope `messages:write`.
+  /// Operation `conversations.start`; audience business; scope `messages:write`; supports dry run.
   Future<Conversation> start(ConversationsStartParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'conversations.start',
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -2741,12 +3838,14 @@ class ConversationsResource {
   /// Records that the token holder has read the thread up to now and clears its message
   /// notifications. Read state is per member: colleagues still see it unread. Free.
   ///
-  /// Operation `conversations.mark_read`; audience business; scope `messages:write`.
+  /// Operation `conversations.mark_read`; audience business; scope `messages:write`; supports dry
+  /// run.
   Future<ConversationsMarkReadData> markRead(String id,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'conversations.mark_read',
       path: {'id': id},
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) => ConversationsMarkReadData.fromJson(
@@ -2759,14 +3858,15 @@ class ConversationsResource {
   /// can still read what was sent), and the organization cannot write to them until it unblocks.
   /// Reversible with `blocked` false.
   ///
-  /// Operation `conversations.block`; audience business; scope `messages:write`.
+  /// Operation `conversations.block`; audience business; scope `messages:write`; supports dry run.
   Future<ConversationsBlockData> block(
       String id, ConversationsBlockParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'conversations.block',
       path: {'id': id},
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
@@ -2779,14 +3879,15 @@ class ConversationsResource {
   /// to move payment off the platform. The creator is not told. A new report reopens one that was
   /// resolved.
   ///
-  /// Operation `conversations.report`; audience business; scope `messages:write`.
+  /// Operation `conversations.report`; audience business; scope `messages:write`; supports dry run.
   Future<ConversationsReportData> report(
       String id, ConversationsReportParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'conversations.report',
       path: {'id': id},
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
@@ -2849,12 +3950,13 @@ class RepliesResource {
   /// Stores a reusable message text for the whole organization. At most 30: delete one first when
   /// full. Free.
   ///
-  /// Operation `replies.create`; audience business; scope `organization:write`.
+  /// Operation `replies.create`; audience business; scope `organization:write`; supports dry run.
   Future<List<SavedReply>> create(RepliesCreateParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'replies.create',
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) => (json['data'] as List<dynamic>)
@@ -2867,13 +3969,14 @@ class RepliesResource {
   /// Replaces the title and body of the saved reply with this id (creates it when the id is
   /// unknown). Returns every saved reply.
   ///
-  /// Operation `replies.update`; audience business; scope `organization:write`.
+  /// Operation `replies.update`; audience business; scope `organization:write`; supports dry run.
   Future<List<SavedReply>> update(String replyId, RepliesUpdateParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'replies.update',
       path: {'replyId': replyId},
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) => (json['data'] as List<dynamic>)
@@ -2886,12 +3989,14 @@ class RepliesResource {
   /// Removes the saved reply for the whole organization. Messages already sent with it are
   /// untouched. Returns the replies that remain.
   ///
-  /// Operation `replies.delete`; audience business; scope `organization:write`; destructive.
+  /// Operation `replies.delete`; audience business; scope `organization:write`; destructive;
+  /// supports dry run.
   Future<List<SavedReply>> delete(String replyId,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'replies.delete',
       path: {'replyId': replyId},
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) => (json['data'] as List<dynamic>)
@@ -3129,13 +4234,15 @@ class OrdersResource {
   /// of the revisions the package includes; when none are left the call answers 409 and the choice
   /// is to approve or to contact the creator. Free.
   ///
-  /// Operation `orders.request_revision`; audience business; scope `orders:write`.
+  /// Operation `orders.request_revision`; audience business; scope `orders:write`; supports dry
+  /// run.
   Future<Order> requestRevision(String id, OrdersRequestRevisionParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'orders.request_revision',
       path: {'id': id},
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response
@@ -3191,12 +4298,13 @@ class ReviewsResource {
   /// be edited afterwards. `privateNote` goes to the platform only. A second review of the same
   /// work answers 409.
   ///
-  /// Operation `reviews.create`; audience business; scope `reviews:write`.
+  /// Operation `reviews.create`; audience business; scope `reviews:write`; supports dry run.
   Future<Review> create(ReviewsCreateParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'reviews.create',
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -3209,13 +4317,14 @@ class ReviewsResource {
   /// reason. The review stays visible until an administrator decides. Needs a member who manages
   /// the organization.
   ///
-  /// Operation `reviews.report`; audience business; scope `reviews:write`.
+  /// Operation `reviews.report`; audience business; scope `reviews:write`; supports dry run.
   Future<ReviewsReportData> report(String id, ReviewsReportParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'reviews.report',
       path: {'id': id},
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
@@ -3252,12 +4361,16 @@ class NotificationsResource {
   /// Marks the given notifications read, or every unread business notification of the token holder
   /// when `ids` is absent. Returns how many changed. Free.
   ///
-  /// Operation `notifications.mark_read`; audience business; scope `notifications:write`.
+  /// Operation `notifications.mark_read`; audience business; scope `notifications:write`; supports
+  /// dry run.
   Future<NotificationsMarkReadData> markRead(
-      {NotificationsMarkReadParams? params, RequestOptions? options}) async {
+      {NotificationsMarkReadParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'notifications.mark_read',
       body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) => NotificationsMarkReadData.fromJson(
@@ -3273,6 +4386,9 @@ class OrganizationResource {
 
   OrganizationPageResource get page => OrganizationPageResource(_client);
 
+  OrganizationVerificationResource get verification =>
+      OrganizationVerificationResource(_client);
+
   OrganizationCampaignDefaultsResource get campaignDefaults =>
       OrganizationCampaignDefaultsResource(_client);
 
@@ -3281,8 +4397,10 @@ class OrganizationResource {
   /// The token's organization
   ///
   /// The organization's profile and public company page (tagline, cover, accent colour, links,
-  /// featured campaign), its platform fee in basis points when it has its own, whether it is
-  /// verified or suspended, the token holder's role and its public rating. Reads only.
+  /// featured campaigns, and `page`: its sections, media, theme, sharing and brand guidelines), its
+  /// `verification` (status, method and when), its platform fee in basis points when it has its
+  /// own, whether it is verified or suspended, the token holder's role and its public rating. Reads
+  /// only.
   ///
   /// Operation `organization.get`; audience business; scope `organization:read`.
   Future<Organization> get({RequestOptions? options}) async {
@@ -3300,12 +4418,16 @@ class OrganizationResource {
   /// and leaves the rest; send null to clear one. The name cannot be changed here: it mirrors the
   /// sign-in platform. Needs a member who manages the organization.
   ///
-  /// Operation `organization.update`; audience business; scope `organization:write`.
+  /// Operation `organization.update`; audience business; scope `organization:write`; supports dry
+  /// run.
   Future<Organization> update(
-      {OrganizationUpdateParams? params, RequestOptions? options}) async {
+      {OrganizationUpdateParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'organization.update',
       body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
@@ -3321,21 +4443,119 @@ class OrganizationPageResource {
 
   /// Edit the public company page
   ///
-  /// Changes what creators see on the organization's public page: tagline, description, industry,
-  /// website, logo and cover (as addresses), accent colour (#rrggbb), up to 8 links and the
-  /// featured campaign (one of this organization's). Only the fields sent change; send null to
-  /// clear one. Public at once.
+  /// Changes what creators see on the organization's public page, which is at /companies/`<slug>`
+  /// and at the short /`<slug>`; `slug` changes that address. The header: tagline, description,
+  /// industry, website, logo and cover (as addresses), accent colour (#rrggbb), up to 8 links. The
+  /// page itself: `sections` (their order, and which are hidden), `about`, `values` (3 to 6 cards),
+  /// `faq`, `gallery` (images and videos), `press`, `contact`, `guidelines` (do's, don'ts, approved
+  /// and banned claims), `featuredCampaignIds` (pinned, in order; `featuredCampaignId` is the
+  /// single form of the same thing), `stats` (which figures computed by Click Ambassador the page
+  /// shows), `videoUrl`, `secondaryColor`, `logoDarkUrl`, `coverFocus`, `coverMobileUrl` (a crop
+  /// for phones), `theme` (button corners and heading style, from fixed lists) and `seo` (title,
+  /// description and image of a shared link; `noindex`). An address is one you host or the `url`
+  /// assets.upload_url returned. Only the fields sent change, each as a whole; send null to clear
+  /// one. Public at once.
   ///
-  /// Operation `organization.page.update`; audience business; scope `organization:write`.
+  /// Operation `organization.page.update`; audience business; scope `organization:write`; supports
+  /// dry run.
   Future<Organization> update(
-      {OrganizationPageUpdateParams? params, RequestOptions? options}) async {
+      {OrganizationPageUpdateParams? params,
+      bool dryRun = false,
+      RequestOptions? options}) async {
     final response = await _client.execute(
       'organization.page.update',
       body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode(
         (json) => Organization.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Recruiting links: visits and applications per source
+  ///
+  /// A link to the company page or to a campaign listing with `?ref=<source>` (letters, digits, -
+  /// and _, like `?ref=tiktok-bio`) is counted under that source, and a creator who arrives by it
+  /// and applies or joins keeps it on the application. Per source: `visits` (openings of the
+  /// company page and of listings, one per visitor, page and day; bots are left out),
+  /// `uniqueVisitors` (different visitors among them, told apart per day by a hash of address and
+  /// browser that is not kept beyond it), `applicationsStarted` (join forms opened) and
+  /// `applications` (creators who applied or joined). The row with `source` null counts openings
+  /// without a ref. Most visited first. Reads only.
+  ///
+  /// Operation `organization.page.sources`; audience business; scope `analytics:read`.
+  Future<List<PageSource>> sources({RequestOptions? options}) async {
+    final response = await _client.execute(
+      'organization.page.sources',
+      options: options,
+    );
+    return response.decode((json) => (json['data'] as List<dynamic>)
+        .map((e0) => PageSource.fromJson(e0 as Map<String, dynamic>))
+        .toList());
+  }
+
+  /// Company page and listings in figures
+  ///
+  /// Over the company page and the organization's campaign listings together: `views` and
+  /// `uniqueVisitors` (counted as in organization.page.sources), `applicationsStarted` (join forms
+  /// opened by signed-in creators) and `applicationsFinished` (creators who applied or joined, by
+  /// any way in), `sections` (for each part of the company page, in how many visits it scrolled
+  /// into view) and `sources` (the rows of organization.page.sources). Counted from the day
+  /// visitors were first told apart; earlier openings are in `views` only. Reads only.
+  ///
+  /// Operation `organization.page.analytics`; audience business; scope `analytics:read`.
+  Future<PageAnalytics> analytics({RequestOptions? options}) async {
+    final response = await _client.execute(
+      'organization.page.analytics',
+      options: options,
+    );
+    return response.decode(
+        (json) => PageAnalytics.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `organization.verification.*`
+class OrganizationVerificationResource {
+  const OrganizationVerificationResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// Start verifying the organization by its website's domain
+  ///
+  /// Returns a DNS TXT record to create on the domain of the organization's website (set `website`
+  /// first). Once it is there, call organization.verification.check. Calling this again for the
+  /// same domain returns the same record; changing the website afterwards ends the check and a
+  /// verification made this way. The only method here is DNS. Needs a member who manages the
+  /// organization. Free.
+  ///
+  /// Operation `organization.verification.start`; audience business; scope `organization:write`;
+  /// supports dry run.
+  Future<VerificationRecord> start(
+      {bool dryRun = false, RequestOptions? options}) async {
+    final response = await _client.execute(
+      'organization.verification.start',
+      dryRun: dryRun,
+      options: options,
+    );
+    return response.decode((json) =>
+        VerificationRecord.fromJson(json['data'] as Map<String, dynamic>));
+  }
+
+  /// Look for the verification record and verify the organization
+  ///
+  /// Looks up the TXT record organization.verification.start issued. Found: the organization is
+  /// `verified` and its page and campaign cards carry the Verified badge. Not found yet: still
+  /// `pending` (a new DNS record can take up to an hour to be seen); call again later. `unverified`
+  /// when no check was started.
+  ///
+  /// Operation `organization.verification.check`; audience business; scope `organization:write`.
+  Future<OrganizationVerification> check({RequestOptions? options}) async {
+    final response = await _client.execute(
+      'organization.verification.check',
+      options: options,
+    );
+    return response.decode((json) => OrganizationVerification.fromJson(
+        json['data'] as Map<String, dynamic>));
   }
 }
 
@@ -3367,13 +4587,15 @@ class OrganizationCampaignDefaultsResource {
   /// only drafts created afterwards with useDefaults, never an existing campaign.
   ///
   /// Operation `organization.campaign_defaults.update`; audience business; scope
-  /// `organization:write`.
+  /// `organization:write`; supports dry run.
   Future<CampaignDefaults> update(
       {OrganizationCampaignDefaultsUpdateParams? params,
+      bool dryRun = false,
       RequestOptions? options}) async {
     final response = await _client.execute(
       'organization.campaign_defaults.update',
       body: params?.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
@@ -3414,10 +4636,12 @@ class OrganizationAiKeyResource {
   /// only, and nothing more is billed to the key. Checks already made stay on their drafts.
   ///
   /// Operation `organization.ai_key.remove`; audience business; scope `organization:write`;
-  /// destructive.
-  Future<OrganizationAiKeyRemoveData> remove({RequestOptions? options}) async {
+  /// destructive; supports dry run.
+  Future<OrganizationAiKeyRemoveData> remove(
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'organization.ai_key.remove',
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) => OrganizationAiKeyRemoveData.fromJson(
@@ -3452,12 +4676,13 @@ class BrandsResource {
   /// Adds a brand campaigns can run under, with its website, description and logo address. Needs a
   /// member who manages the organization. Free.
   ///
-  /// Operation `brands.create`; audience business; scope `organization:write`.
+  /// Operation `brands.create`; audience business; scope `organization:write`; supports dry run.
   Future<Brand> create(BrandsCreateParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'brands.create',
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response
@@ -3469,13 +4694,14 @@ class BrandsResource {
   /// Replaces the brand's name, website, description and logo address with what is sent; a field
   /// left out is cleared. Campaigns under the brand show the change at once.
   ///
-  /// Operation `brands.update`; audience business; scope `organization:write`.
+  /// Operation `brands.update`; audience business; scope `organization:write`; supports dry run.
   Future<Brand> update(String id, BrandsUpdateParams params,
-      {RequestOptions? options}) async {
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'brands.update',
       path: {'id': id},
       body: params.toJson(),
+      dryRun: dryRun,
       options: options,
     );
     return response
@@ -3486,11 +4712,14 @@ class BrandsResource {
   ///
   /// Removes the brand for good. Campaigns that used it keep running without a brand.
   ///
-  /// Operation `brands.delete`; audience business; scope `organization:write`; destructive.
-  Future<BrandsDeleteData> delete(String id, {RequestOptions? options}) async {
+  /// Operation `brands.delete`; audience business; scope `organization:write`; destructive;
+  /// supports dry run.
+  Future<BrandsDeleteData> delete(String id,
+      {bool dryRun = false, RequestOptions? options}) async {
     final response = await _client.execute(
       'brands.delete',
       path: {'id': id},
+      dryRun: dryRun,
       options: options,
     );
     return response.decode((json) =>
@@ -3584,6 +4813,8 @@ class ProfileResource {
 
   final ClickAmbassador _client;
 
+  ProfileReferralsResource get referrals => ProfileReferralsResource(_client);
+
   ProfileTrustResource get trust => ProfileTrustResource(_client);
 
   ProfilePortfolioResource get portfolio => ProfilePortfolioResource(_client);
@@ -3607,7 +4838,9 @@ class ProfileResource {
   ///
   /// Changes only the fields sent; the public page (when listed) shows them at once. Images are
   /// given as https URLs: files cannot be uploaded through the API. `listedPublicly: false` removes
-  /// the creator from the public directory. A taken or reserved username answers 409 or 422.
+  /// the creator from the public directory. `showcaseClips: true` lets the companies the creator
+  /// worked with show their verified clips on public pages (with an earnings band, never the
+  /// amount); false takes them down at once. A taken or reserved username answers 409 or 422.
   ///
   /// Operation `profile.update`; audience creator; scope `profile:write`.
   Future<CreatorProfile> update(
@@ -3619,6 +4852,32 @@ class ProfileResource {
     );
     return response.decode((json) =>
         CreatorProfile.fromJson(json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `profile.referrals.*`
+class ProfileReferralsResource {
+  const ProfileReferralsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// The creator's invite link for other creators, and what it earned
+  ///
+  /// `url` is the creator's own link to share with creators who are not on Click Ambassador yet;
+  /// whoever signs up through it within 30 days counts as invited by them. A clipping campaign
+  /// whose terms carry `creatorReferralBonusCents` pays that bonus to the inviter, from its budget
+  /// and once per invited creator, when the invited creator gets a first clip verified there; it is
+  /// held like any earning, and not paid when both accounts are one person. `invited` counts
+  /// sign-ups; `bonuses` what was earned per currency, reversed ones left out. Reads only.
+  ///
+  /// Operation `profile.referrals.get`; audience creator; scope `profile:read`.
+  Future<CreatorReferrals> get({RequestOptions? options}) async {
+    final response = await _client.execute(
+      'profile.referrals.get',
+      options: options,
+    );
+    return response.decode((json) =>
+        CreatorReferrals.fromJson(json['data'] as Map<String, dynamic>));
   }
 }
 
@@ -3694,6 +4953,9 @@ class SocialAccountsResource {
 
   SocialAccountsVerificationResource get verification =>
       SocialAccountsVerificationResource(_client);
+
+  SocialAccountsMessageCodeResource get messageCode =>
+      SocialAccountsMessageCodeResource(_client);
 
   SocialAccountsConnectResource get connect =>
       SocialAccountsConnectResource(_client);
@@ -3796,6 +5058,55 @@ class SocialAccountsVerificationResource {
     );
     return response.decode((json) =>
         SocialAccountsVerificationCheckData.fromJson(
+            json['data'] as Map<String, dynamic>));
+  }
+}
+
+/// `social_accounts.message_code.*`
+class SocialAccountsMessageCodeResource {
+  const SocialAccountsMessageCodeResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// Send a code to the account as a direct message
+  ///
+  /// Sends a code to the account as a direct message from Click Ambassador's own account on that
+  /// platform (Instagram today); the creator reads it there and gives it to
+  /// social_accounts.message_code.confirm. It arrives within a few minutes and may land in message
+  /// requests. The code is never returned here. A new one can be sent every two minutes (429 before
+  /// that), and it lasts 30 minutes. Platforms where no message can be sent answer 422
+  /// `unsupported`: use the bio code or sign-in.
+  ///
+  /// Operation `social_accounts.message_code.send`; audience creator; scope `profile:write`.
+  Future<SocialAccountsMessageCodeSendData> send(String id,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'social_accounts.message_code.send',
+      path: {'id': id},
+      options: options,
+    );
+    return response.decode((json) => SocialAccountsMessageCodeSendData.fromJson(
+        json['data'] as Map<String, dynamic>));
+  }
+
+  /// Confirm the code received by direct message
+  ///
+  /// `verified: true` proves the account is the creator's (`ownershipProof: dm_code`); the follower
+  /// count stays self-reported. `false` means the code is wrong; five wrong tries void it and a new
+  /// one must be sent.
+  ///
+  /// Operation `social_accounts.message_code.confirm`; audience creator; scope `profile:write`.
+  Future<SocialAccountsMessageCodeConfirmData> confirm(
+      String id, SocialAccountsMessageCodeConfirmParams params,
+      {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'social_accounts.message_code.confirm',
+      path: {'id': id},
+      body: params.toJson(),
+      options: options,
+    );
+    return response.decode((json) =>
+        SocialAccountsMessageCodeConfirmData.fromJson(
             json['data'] as Map<String, dynamic>));
   }
 }
@@ -4281,6 +5592,9 @@ class CreatorCampaignsResource {
   CreatorCampaignsAssetsResource get assets =>
       CreatorCampaignsAssetsResource(_client);
 
+  CreatorCampaignsClipsResource get clips =>
+      CreatorCampaignsClipsResource(_client);
+
   /// The creator's campaigns, applications and invitations
   ///
   /// Every campaign the creator is part of, newest first, each with their participation and a
@@ -4329,10 +5643,12 @@ class CreatorCampaignsResource {
   /// campaign the creator may not see reads as not found. Reads only.
   ///
   /// Operation `creator.campaigns.get`; audience creator; scope `applications:read`.
-  Future<CreatorCampaignOffer> get(String id, {RequestOptions? options}) async {
+  Future<CreatorCampaignOffer> get(String id,
+      {String? locale, RequestOptions? options}) async {
     final response = await _client.execute(
       'creator.campaigns.get',
       path: {'id': id},
+      query: {'locale': locale},
       options: options,
     );
     return response.decode((json) =>
@@ -4377,19 +5693,48 @@ class CreatorCampaignsAssetsResource {
   ///
   /// The files and links the business provides for a campaign (footage, logos, guidelines).
   /// Accepted participants get everything; anyone else who may view the campaign gets only the
-  /// assets open to them. `canDownload` is false for view-only assets. Reads only.
+  /// assets open to them. `canDownload` is false for view-only assets. An asset may be made for one
+  /// of the brief's angles (`angleId`) or one platform (`platform`); `angle` and `platform` narrow
+  /// the list to that kit, which always includes the assets made for every angle and platform.
+  /// Reads only.
   ///
   /// Operation `creator.campaigns.assets.list`; audience creator; scope `applications:read`.
   Future<List<CreatorCampaignAsset>> list(String id,
-      {RequestOptions? options}) async {
+      {String? angle, String? platform, RequestOptions? options}) async {
     final response = await _client.execute(
       'creator.campaigns.assets.list',
       path: {'id': id},
+      query: {'angle': angle, 'platform': platform},
       options: options,
     );
     return response.decode((json) => (json['data'] as List<dynamic>)
         .map((e0) => CreatorCampaignAsset.fromJson(e0 as Map<String, dynamic>))
         .toList());
+  }
+}
+
+/// `creator.campaigns.clips.*`
+class CreatorCampaignsClipsResource {
+  const CreatorCampaignsClipsResource(this._client);
+
+  final ClickAmbassador _client;
+
+  /// The creator's clips with their referral links
+  ///
+  /// For a clipping campaign that also enters its creators in a referral program: each of the
+  /// creator's clips with its own referral link (put it in the caption or bio of that clip), its
+  /// views, the clicks on the link and, where known, the sign-ups, paying customers and commission
+  /// it brought. Numbers that are not known are null. Reads only.
+  ///
+  /// Operation `creator.campaigns.clips.funnel`; audience creator; scope `content:read`.
+  Future<ClipFunnel> funnel(String id, {RequestOptions? options}) async {
+    final response = await _client.execute(
+      'creator.campaigns.clips.funnel',
+      path: {'id': id},
+      options: options,
+    );
+    return response.decode(
+        (json) => ClipFunnel.fromJson(json['data'] as Map<String, dynamic>));
   }
 }
 
@@ -4720,8 +6065,11 @@ class CreatorPublicationsAdCodeResource {
   /// In a campaign whose rights include paid ads (`rights.paidAds` on the publication), the brand
   /// needs the creator's authorization to run each clip as an ad: on TikTok the Spark Ads code (the
   /// clip's Ad settings, Generate code), on Instagram and Facebook the partnership ad code. Send it
-  /// as `code`; send null to withdraw it. The brand reads it on the publication. Refused (422)
-  /// where the campaign does not run ads. Moves no money.
+  /// as `code`, with `expiresAt` when the platform gave the code an end date (a TikTok Spark code
+  /// is generated for 7, 30, 60 or 365 days), so the brand is warned before it lapses; send null to
+  /// withdraw it. The creator is asked for it when the clip is verified and reminded once if none
+  /// arrives. The brand reads it on the publication. Refused (422) where the campaign does not run
+  /// ads. Moves no money.
   ///
   /// Operation `creator.publications.ad_code.set`; audience creator; scope `content:write`.
   Future<CreatorPublicationsAdCodeSetData> set(
@@ -5830,10 +7178,12 @@ class PublicCampaignsResource {
   /// Needs no credentials.
   ///
   /// Operation `public.campaigns.get`; audience any; no scope needed; needs no credentials.
-  Future<PublicCampaign> get(String id, {RequestOptions? options}) async {
+  Future<PublicCampaign> get(String id,
+      {String? locale, RequestOptions? options}) async {
     final response = await _client.execute(
       'public.campaigns.get',
       path: {'id': id},
+      query: {'locale': locale},
       options: options,
     );
     return response.decode((json) =>
@@ -5900,9 +7250,11 @@ class PublicCompaniesResource {
 
   /// One company page
   ///
-  /// A company's public page: description, brands, visible reviews by creators and its open
-  /// campaigns (`page` pages those). A suspended company or one without an open campaign reads as
-  /// not found. Needs no credentials.
+  /// A company's public page: description, its sections (about, value cards, results, top creators,
+  /// gallery, questions, press, brand guidelines, contact), featured campaigns, `trust` figures
+  /// computed from records, brands, visible reviews by creators and its open campaigns (`page`
+  /// pages those). A suspended company or one without an open campaign reads as not found. Needs no
+  /// credentials.
   ///
   /// Operation `public.companies.get`; audience any; no scope needed; needs no credentials.
   Future<PublicCompany> get(String slug,
