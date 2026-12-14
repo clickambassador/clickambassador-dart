@@ -2,7 +2,7 @@ name: clickambassador
 description: >-
   Official Dart and Flutter client for the Click Ambassador API: every business and creator operation, typed,
   with retries, idempotency keys, pagination and dry runs.
-version: 0.1.1
+version: 0.1.2
 homepage: https://clickambassador.com/developers
 repository: https://github.com/clickambassador/clickambassador-dart
 issue_tracker: https://github.com/clickambassador/clickambassador-dart/issues
